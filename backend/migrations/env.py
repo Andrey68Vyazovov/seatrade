@@ -1,4 +1,5 @@
 import asyncio
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -11,13 +12,28 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = None
+
+def get_url() -> str:
+    host = os.environ.get("POSTGRES_CONFIG__HOST", "localhost")
+    port = os.environ.get("POSTGRES_CONFIG__PORT", "5432")
+    user = os.environ.get("POSTGRES_CONFIG__USER", "seatrade")
+    password = os.environ.get("POSTGRES_CONFIG__PASSWORD", "seatrade")
+    db = os.environ.get("POSTGRES_CONFIG__DATABASE_NAME", "seatrade")
+    return f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{db}"
+
+
+# Import Base and all ORM models so autogenerate can detect them
+from models._base_class import Base
+from models._out_log import OutLog      # noqa: F401
+from models._error_log import ErrorLog  # noqa: F401
+from seatrade.infrastructure.repositories.users_repository.models import UserModel  # noqa: F401
+
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=url,
+        url=get_url(),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -35,8 +51,11 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
+    cfg = config.get_section(config.config_ini_section, {})
+    cfg["sqlalchemy.url"] = get_url()
+
     connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
+        cfg,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )

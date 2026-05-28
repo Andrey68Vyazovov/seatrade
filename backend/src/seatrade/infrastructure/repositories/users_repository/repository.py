@@ -1,5 +1,3 @@
-import uuid
-
 from sqlalchemy import select
 
 from seatrade.domain.users.entities import User
@@ -9,7 +7,7 @@ from .models import UserModel
 
 
 class PostgresUsersRepository(BaseRepository, UsersRepository):
-    async def get_by_id(self, user_id: uuid.UUID) -> User | None:
+    async def get_by_id(self, user_id: int) -> User | None:
         async with self._get_session() as session:
             result = await session.execute(select(UserModel).where(UserModel.id == user_id))
             row = result.scalar_one_or_none()
@@ -24,10 +22,10 @@ class PostgresUsersRepository(BaseRepository, UsersRepository):
     async def create(self, user: User) -> User:
         async with self._get_session() as session:
             row = UserModel(
-                id=user.id,
                 username=user.username,
                 password_hash=user.password_hash,
                 email=user.email,
+                is_active=user.is_active,
                 created_at=user.created_at,
             )
             session.add(row)
@@ -42,11 +40,12 @@ class PostgresUsersRepository(BaseRepository, UsersRepository):
             row.username = user.username
             row.password_hash = user.password_hash
             row.email = user.email
+            row.is_active = user.is_active
             await session.commit()
             await session.refresh(row)
             return self._to_domain(row)
 
-    async def delete(self, user_id: uuid.UUID) -> None:
+    async def delete(self, user_id: int) -> None:
         async with self._get_session() as session:
             result = await session.execute(select(UserModel).where(UserModel.id == user_id))
             row = result.scalar_one()
@@ -60,5 +59,6 @@ class PostgresUsersRepository(BaseRepository, UsersRepository):
             username=row.username,
             password_hash=row.password_hash,
             email=row.email,
+            is_active=row.is_active,
             created_at=row.created_at,
         )

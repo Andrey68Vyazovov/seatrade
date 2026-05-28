@@ -11,7 +11,7 @@ class TokensService:
         self._encoder = token_encoder
         self._config = config
 
-    def create_tokens(self, user_id: uuid.UUID) -> Tokens:
+    def create_tokens(self, user_id: int) -> Tokens:
         access_token = self._encoder.encode(str(user_id))
         refresh_token_value = str(uuid.uuid4())
 
@@ -20,7 +20,7 @@ class TokensService:
             refresh_token=refresh_token_value,
         )
 
-    def create_refresh_token(self, user_id: uuid.UUID) -> RefreshToken:
+    def create_refresh_token(self, user_id: int) -> RefreshToken:
         return RefreshToken(
             id=uuid.uuid4(),
             user_id=user_id,

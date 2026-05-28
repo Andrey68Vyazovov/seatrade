@@ -1,4 +1,3 @@
-import uuid
 from dataclasses import dataclass
 
 from seatrade.domain.users.entities import User
@@ -25,12 +24,11 @@ class RegisterUseCase:
             raise ValueError("User already exists")
 
         user = User(
-            id=uuid.uuid4(),
             username=username,
             password_hash=self._password_hasher.hash(password),
         )
-        await self._users_repo.create(user)
-        return self._tokens_service.create_tokens(user.id)
+        created = await self._users_repo.create(user)
+        return self._tokens_service.create_tokens(created.id)
 
 
 class LoginUseCase:

@@ -1,19 +1,21 @@
-import uuid
-from datetime import datetime
+from sqlalchemy import Sequence
+from sqlalchemy.orm import Mapped, mapped_column
 
-from sqlalchemy import DateTime, String
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-
-
-class Base(DeclarativeBase):
-    pass
+from models._base_class import Base
+from models._annotations import (
+    BigintPrimaryKey,
+    TextColumn,
+    BoolColumn,
+    TimestampWTColumn,
+)
 
 
 class UserModel(Base):
     __tablename__ = "users"
 
-    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    username: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(512), nullable=False)
-    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    id: Mapped[BigintPrimaryKey] = mapped_column(Sequence("users_id_sequence"))
+    username: Mapped[TextColumn] = mapped_column(unique=True, nullable=False)
+    password_hash: Mapped[TextColumn] = mapped_column(nullable=False)
+    email: Mapped[TextColumn] = mapped_column(nullable=True)
+    is_active: Mapped[BoolColumn] = mapped_column(nullable=False, default=True)
+    created_at: Mapped[TimestampWTColumn] = mapped_column(nullable=False)

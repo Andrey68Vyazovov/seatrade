@@ -1,4 +1,3 @@
-import uuid
 from abc import ABC, abstractmethod
 
 from seatrade.domain.users.entities import User
@@ -6,7 +5,7 @@ from seatrade.domain.users.entities import User
 
 class UsersRepository(ABC):
     @abstractmethod
-    async def get_by_id(self, user_id: uuid.UUID) -> User | None: ...
+    async def get_by_id(self, user_id: int) -> User | None: ...
 
     @abstractmethod
     async def get_by_username(self, username: str) -> User | None: ...
@@ -18,4 +17,4 @@ class UsersRepository(ABC):
     async def update(self, user: User) -> User: ...
 
     @abstractmethod
-    async def delete(self, user_id: uuid.UUID) -> None: ...
+    async def delete(self, user_id: int) -> None: ...
