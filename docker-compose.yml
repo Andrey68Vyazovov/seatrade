@@ -1,0 +1,59 @@
+services:
+  backend:
+    image: seatrade_backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: seatrade_backend
+    restart: always
+    env_file:
+      - ./env/backend.env
+    expose:
+      - "9100"
+    networks:
+      - seatrade
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      traefik.enable: true
+      traefik.http.services.seatrade_backend.loadbalancer.server.port: 9100
+      traefik.http.routers.seatrade_backend.rule: "Host(`${TRAEFIK_HOST:-seatrade.local}`) && PathPrefix(`/api`)"
+      traefik.http.routers.seatrade_backend.entrypoints: "${TRAEFIK_ENTRYPOINTS:-web}"
+
+  postgres:
+    container_name: seatrade_postgres
+    image: postgres:17.6
+    env_file:
+      - ./env/postgres.env
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    restart: unless-stopped
+    networks:
+      - seatrade
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -h 127.0.0.1 -p 5432" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    container_name: seatrade_frontend
+    image: seatrade_frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - seatrade
+    depends_on:
+      - backend
+
+
+networks:
+  seatrade:
+    external: false

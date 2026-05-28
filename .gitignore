@@ -1,0 +1,53 @@
+# Custom
+config.yml
+.DS_Store
+
+# Python
+__pycache__/
+*.py[codz]
+*$py.class
+*.so
+.Python
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+.installed.cfg
+*.egg
+htmlcov/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv
+venv/
+ENV/
+.pdm-python
+
+# Environments
+.env
+.envrc
+env/
+
+# Node / Frontend
+node_modules/
+frontend/build/
+frontend/.vite-temp/
+frontend/node_modules/
+frontend/.yarn/cache/
+frontend/.pnp.*
+
+# IDE
+.idea/
+.vscode/
+
+# Docker volumes
+postgres/data/
+
+# Misc
+*.log
+*.pid
