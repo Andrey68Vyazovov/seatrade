@@ -8,6 +8,8 @@ import { useKeyboard } from './hooks/use-keyboard'
 import { useGameLoop } from './hooks/use-game-loop'
 import { useStageScale } from './hooks/use-stage-scale'
 
+import { outerWrap } from './theme'
+import { stageStyle, canvasWrap } from './game.styles'
 import { HudTop }    from './ui/hud-top'
 import { HudLeft }   from './ui/hud-left'
 import { HudRight }  from './ui/hud-right'
@@ -53,10 +55,11 @@ const GamePage = observer(() => {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
-    <div style={outerStyle}>
+    <div style={outerWrap}>
       <div ref={stageRef} style={stageStyle}>
 
         <div style={{ gridArea: 'top' }}>
@@ -93,34 +96,5 @@ const GamePage = observer(() => {
   )
 })
 
-const outerStyle: React.CSSProperties = {
-  display:        'flex',
-  alignItems:     'center',
-  justifyContent: 'center',
-  minHeight:      '100vh',
-  overflow:       'hidden',
-  background:     'radial-gradient(ellipse at 50% 40%, #102434 0%, #05101a 70%)',
-}
-
-const stageStyle: React.CSSProperties = {
-  display:             'grid',
-  gridTemplateColumns: '220px 880px 240px',
-  gridTemplateRows:    'auto 660px auto',
-  gridTemplateAreas:   '". top ." "left canvas right" ". bottom ."',
-  gap:                 12,
-  padding:             14,
-  background:          'rgba(5,16,26,0.6)',
-  borderRadius:        8,
-}
-
-const canvasWrap: React.CSSProperties = {
-  gridArea:    'canvas',
-  position:    'relative',
-  width:       880,
-  height:      660,
-  borderRadius: 6,
-  overflow:    'hidden',
-  boxShadow:   '0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04)',
-}
 
 export { GamePage }

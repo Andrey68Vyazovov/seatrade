@@ -12,6 +12,7 @@ const Toast = observer(() => {
     setVisible(true)
     const t = setTimeout(() => setVisible(false), 1800)
     return () => clearTimeout(t)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast?.id])
 
   if (!toast) return null

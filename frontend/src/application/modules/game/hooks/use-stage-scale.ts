@@ -18,6 +18,7 @@ function useStageScale(stageRef: RefObject<HTMLDivElement | null>) {
     setTimeout(fit, 50)
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }
 

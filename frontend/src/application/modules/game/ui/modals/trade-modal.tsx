@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
 import { REPAIR_COST } from '@/adapter/seatrade/game/constants'
 import { G, modalWrap, modal, btn, btnPrimary } from '../../theme'
+import { tradeRow, headRow } from './trade-modal.styles'
 
 const TradeModal = observer(() => {
   const game = adapter.game
@@ -93,24 +94,5 @@ function TBtn({ children, disabled, onClick }: { children: React.ReactNode; disa
   )
 }
 
-const tradeRow: React.CSSProperties = {
-  display:           'grid',
-  gridTemplateColumns: '24px 1fr 70px 70px 50px 70px 70px',
-  gap:               8,
-  alignItems:        'center',
-  padding:           '8px 0',
-  borderBottom:      `1px solid ${G.panelLine}`,
-  fontSize:          13,
-  fontVariantNumeric: 'tabular-nums',
-}
-
-const headRow: React.CSSProperties = {
-  ...tradeRow,
-  fontSize:      10,
-  color:         G.inkDim,
-  letterSpacing: '0.15em',
-  textTransform: 'uppercase',
-  paddingBottom: 6,
-}
 
 export { TradeModal }

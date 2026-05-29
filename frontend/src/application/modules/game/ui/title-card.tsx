@@ -1,4 +1,4 @@
-import { G, btnPrimary } from '../theme'
+import { G, btnPrimary, kbd } from '../theme'
 
 interface TitleCardProps {
   onStart: () => void
@@ -6,7 +6,7 @@ interface TitleCardProps {
 
 function TitleCard({ onStart }: TitleCardProps) {
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(2,8,14,0.70)', zIndex: 30 }}>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: G.overlay, zIndex: 30 }}>
       <div style={{ textAlign: 'center', maxWidth: 520, padding: 30, color: G.ink }}>
 
         <h1 style={{ fontSize: 42, letterSpacing: '0.18em', margin: '0 0 6px', fontWeight: 300 }}>
@@ -41,11 +41,7 @@ function TitleCard({ onStart }: TitleCardProps) {
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ display: 'inline-block', border: '1px solid rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.04)', padding: '2px 6px', borderRadius: 3, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 10, marginRight: 6 }}>
-      {children}
-    </span>
-  )
+  return <span style={kbd}>{children}</span>
 }
 
 export { TitleCard }

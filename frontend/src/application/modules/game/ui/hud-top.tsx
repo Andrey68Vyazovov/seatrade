@@ -23,7 +23,7 @@ const HudTop = observer(() => {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ color: G.inkDim, fontSize: 10, letterSpacing: '0.15em' }}>HULL</span>
-        <div style={{ width: 160, height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' }}>
+        <div style={{ width: 160, height: 6, background: G.surfaceLine, borderRadius: 2, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: `${hullPct}%`, background: `linear-gradient(90deg, ${hullColor}, ${G.gold})`, transition: 'width .25s' }} />
         </div>
         <span style={{ color: G.inkDim, fontSize: 12, minWidth: 36, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>

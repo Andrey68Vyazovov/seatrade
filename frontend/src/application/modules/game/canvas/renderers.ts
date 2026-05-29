@@ -1,167 +1,211 @@
-import type { IPlayer, IPort, IPirate } from '@/adapter/types'
-import { GAME_W, GAME_H, DOCK_RANGE, PIRATE_CHASE_RANGE } from '@/adapter/seatrade/game/constants'
+import type { IPlayer, IPort, IPirate } from "@/adapter/types";
+import {
+  GAME_W,
+  GAME_H,
+  DOCK_RANGE,
+  PIRATE_CHASE_RANGE,
+} from "@/adapter/seatrade/game/constants";
+import { C } from "../theme";
 
 export function render(
   ctx: CanvasRenderingContext2D,
   player: IPlayer,
   ports: IPort[],
   pirates: IPirate[],
-  t: number,
+  t: number
 ) {
-  drawSea(ctx, t)
-  drawPorts(ctx, ports, player)
-  for (const pirate of pirates) drawPirate(ctx, pirate, player)
-  drawPlayer(ctx, player)
+  drawSea(ctx, t);
+  drawPorts(ctx, ports, player);
+  for (const pirate of pirates) drawPirate(ctx, pirate, player);
+  drawPlayer(ctx, player);
 }
 
 function drawSea(ctx: CanvasRenderingContext2D, t: number) {
-  const g = ctx.createLinearGradient(0, 0, 0, GAME_H)
-  g.addColorStop(0,   '#0d2a3a')
-  g.addColorStop(0.5, '#0a2030')
-  g.addColorStop(1,   '#071824')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, GAME_W, GAME_H)
+  const g = ctx.createLinearGradient(0, 0, 0, GAME_H);
+  g.addColorStop(0, C.seaTop);
+  g.addColorStop(0.5, C.seaMid);
+  g.addColorStop(1, C.seaBot);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, GAME_W, GAME_H);
 
-  ctx.save()
-  ctx.globalAlpha = 0.10
-  ctx.strokeStyle = '#9ec5d8'
-  ctx.lineWidth = 1
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.strokeStyle = C.wave;
+  ctx.lineWidth = 1;
   for (let y = 20; y < GAME_H; y += 24) {
-    ctx.beginPath()
+    ctx.beginPath();
     for (let x = 0; x <= GAME_W; x += 8) {
-      const dy = Math.sin(x * 0.018 + t * 0.0015 + y * 0.07) * 2.2
-      x === 0 ? ctx.moveTo(x, y + dy) : ctx.lineTo(x, y + dy)
+      const dy = Math.sin(x * 0.018 + t * 0.0015 + y * 0.07) * 2.2;
+      if (x === 0) ctx.moveTo(x, y + dy);
+      else ctx.lineTo(x, y + dy);
     }
-    ctx.stroke()
+    ctx.stroke();
   }
-  ctx.globalAlpha = 0.06
+  ctx.globalAlpha = 0.06;
   for (let y = 8; y < GAME_H; y += 18) {
-    ctx.beginPath()
+    ctx.beginPath();
     for (let x = 0; x <= GAME_W; x += 10) {
-      const dy = Math.sin(x * 0.025 - t * 0.001 + y * 0.05) * 1.4
-      x === 0 ? ctx.moveTo(x, y + dy) : ctx.lineTo(x, y + dy)
+      const dy = Math.sin(x * 0.025 - t * 0.001 + y * 0.05) * 1.4;
+      if (x === 0) ctx.moveTo(x, y + dy);
+      else ctx.lineTo(x, y + dy);
     }
-    ctx.stroke()
+    ctx.stroke();
   }
-  ctx.restore()
+  ctx.restore();
 
-  ctx.save()
-  ctx.globalAlpha = 0.04
-  ctx.strokeStyle = '#ffffff'
-  ctx.lineWidth = 1
+  ctx.save();
+  ctx.globalAlpha = 0.04;
+  ctx.strokeStyle = C.grid;
+  ctx.lineWidth = 1;
   for (let x = 0; x < GAME_W; x += 80) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, GAME_H); ctx.stroke()
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, GAME_H);
+    ctx.stroke();
   }
   for (let y = 0; y < GAME_H; y += 80) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(GAME_W, y); ctx.stroke()
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(GAME_W, y);
+    ctx.stroke();
   }
-  ctx.restore()
+  ctx.restore();
 }
 
-function drawPorts(ctx: CanvasRenderingContext2D, ports: IPort[], player: IPlayer) {
+function drawPorts(
+  ctx: CanvasRenderingContext2D,
+  ports: IPort[],
+  player: IPlayer
+) {
   for (const p of ports) {
-    const dist = Math.hypot(p.x - player.x, p.y - player.y)
-    const near = dist < DOCK_RANGE * 1.5
+    const dist = Math.hypot(p.x - player.x, p.y - player.y);
+    const near = dist < DOCK_RANGE * 1.5;
 
-    ctx.save()
-    ctx.fillStyle = '#1e3346'
-    ctx.beginPath(); ctx.arc(p.x, p.y, 34, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#2a4256'
-    ctx.beginPath(); ctx.arc(p.x, p.y, 28, 0, Math.PI * 2); ctx.fill()
+    ctx.save();
 
-    ctx.fillStyle = '#caa66b'
+    ctx.fillStyle = C.portOuter;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.portInner;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = C.portPaving;
     for (let i = -3; i <= 3; i++) {
       for (let j = -3; j <= 3; j++) {
-        if (i * i + j * j <= 8) ctx.fillRect(p.x + i * 4 - 2, p.y + j * 4 - 2, 4, 4)
+        if (i * i + j * j <= 8)
+          ctx.fillRect(p.x + i * 4 - 2, p.y + j * 4 - 2, 4, 4);
       }
     }
 
-    ctx.fillStyle = '#3b2a1d'
-    ctx.fillRect(p.x - 1, p.y - 14, 2, 18)
-    ctx.fillStyle = near ? 'oklch(0.78 0.12 85)' : '#d8c69a'
-    ctx.fillRect(p.x, p.y - 14, 8, 5)
+    ctx.fillStyle = C.portMast;
+    ctx.fillRect(p.x - 1, p.y - 14, 2, 18);
+    ctx.fillStyle = near ? C.portFlagNear : C.portFlagDim;
+    ctx.fillRect(p.x, p.y - 14, 8, 5);
 
     if (dist < DOCK_RANGE) {
-      ctx.strokeStyle = 'oklch(0.78 0.12 85)'
-      ctx.lineWidth = 1.5
-      ctx.setLineDash([4, 4])
-      ctx.beginPath(); ctx.arc(p.x, p.y, DOCK_RANGE, 0, Math.PI * 2); ctx.stroke()
-      ctx.setLineDash([])
+      ctx.strokeStyle = C.dockRange;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, DOCK_RANGE, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
-    ctx.fillStyle = near ? '#fff' : '#cdd6df'
-    ctx.font = '600 11px Helvetica, Arial'
-    ctx.textAlign = 'center'
-    ctx.fillText(p.name.toUpperCase(), p.x, p.y + 50)
-    ctx.restore()
+    ctx.fillStyle = near ? C.portLabelNear : C.portLabelDim;
+    ctx.font = C.portFont;
+    ctx.textAlign = "center";
+    ctx.fillText(p.name.toUpperCase(), p.x, p.y + 50);
+
+    ctx.restore();
   }
 }
 
 function drawPlayer(ctx: CanvasRenderingContext2D, player: IPlayer) {
-  ctx.save()
-  ctx.translate(player.x, player.y)
-  ctx.rotate(player.heading + Math.PI / 2)
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.heading + Math.PI / 2);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.10)'
-  ctx.beginPath()
-  ctx.moveTo(-6, 10)
-  ctx.quadraticCurveTo(0, 28, 6, 10)
-  ctx.closePath()
-  ctx.fill()
+  ctx.fillStyle = C.shipWake;
+  ctx.beginPath();
+  ctx.moveTo(-6, 10);
+  ctx.quadraticCurveTo(0, 28, 6, 10);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.fillStyle = '#7a5b3a'
-  ctx.beginPath()
-  ctx.moveTo(0, -16); ctx.lineTo(11, 12); ctx.lineTo(-11, 12)
-  ctx.closePath()
-  ctx.fill()
+  ctx.fillStyle = C.shipHull;
+  ctx.beginPath();
+  ctx.moveTo(0, -16);
+  ctx.lineTo(11, 12);
+  ctx.lineTo(-11, 12);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.fillStyle = '#f4f1ea'
-  ctx.beginPath()
-  ctx.moveTo(0, -12); ctx.lineTo(7, 6); ctx.lineTo(-7, 6)
-  ctx.closePath()
-  ctx.fill()
+  ctx.fillStyle = C.shipSail;
+  ctx.beginPath();
+  ctx.moveTo(0, -12);
+  ctx.lineTo(7, 6);
+  ctx.lineTo(-7, 6);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.strokeStyle = '#3a2a1c'
-  ctx.lineWidth = 1.2
-  ctx.beginPath()
-  ctx.moveTo(0, -14); ctx.lineTo(0, 10)
-  ctx.stroke()
+  ctx.strokeStyle = C.shipMast;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -14);
+  ctx.lineTo(0, 10);
+  ctx.stroke();
 
-  ctx.restore()
+  ctx.restore();
 }
 
-function drawPirate(ctx: CanvasRenderingContext2D, p: IPirate, player: IPlayer) {
-  const dist = Math.hypot(player.x - p.x, player.y - p.y)
+function drawPirate(
+  ctx: CanvasRenderingContext2D,
+  p: IPirate,
+  player: IPlayer
+) {
+  const dist = Math.hypot(player.x - p.x, player.y - p.y);
 
   if (dist < PIRATE_CHASE_RANGE) {
-    ctx.save()
-    ctx.strokeStyle = 'oklch(0.65 0.18 25)'
-    ctx.setLineDash([4, 5])
-    ctx.lineWidth = 1.2
-    ctx.beginPath(); ctx.arc(p.x, p.y, 32, 0, Math.PI * 2); ctx.stroke()
-    ctx.setLineDash([])
-    ctx.restore()
+    ctx.save();
+    ctx.strokeStyle = C.pirateRange;
+    ctx.setLineDash([4, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
-  ctx.save()
-  ctx.translate(p.x, p.y)
-  ctx.rotate(p.heading + Math.PI / 2)
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.heading + Math.PI / 2);
 
-  ctx.fillStyle = '#1a1310'
-  ctx.beginPath()
-  ctx.moveTo(0, -15); ctx.lineTo(10, 11); ctx.lineTo(-10, 11)
-  ctx.closePath()
-  ctx.fill()
+  ctx.fillStyle = C.pirateHull;
+  ctx.beginPath();
+  ctx.moveTo(0, -15);
+  ctx.lineTo(10, 11);
+  ctx.lineTo(-10, 11);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.fillStyle = '#0a0807'
-  ctx.beginPath()
-  ctx.moveTo(0, -11); ctx.lineTo(7, 5); ctx.lineTo(-7, 5)
-  ctx.closePath()
-  ctx.fill()
+  ctx.fillStyle = C.pirateDeck;
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(7, 5);
+  ctx.lineTo(-7, 5);
+  ctx.closePath();
+  ctx.fill();
 
-  ctx.fillStyle = '#f4f1ea'
-  ctx.beginPath(); ctx.arc(0, -3, 2.2, 0, Math.PI * 2); ctx.fill()
-  ctx.fillRect(-2.5, 0, 5, 1.2)
+  ctx.fillStyle = C.pirateFlag;
+  ctx.beginPath();
+  ctx.arc(0, -3, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-2.5, 0, 5, 1.2);
 
-  ctx.restore()
+  ctx.restore();
 }
