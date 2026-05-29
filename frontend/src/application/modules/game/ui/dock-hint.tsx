@@ -23,7 +23,7 @@ const DockHint = observer(() => {
       pointerEvents: 'none',
       animation:     'g-pulse 1.4s ease-in-out infinite',
     }}>
-      Press D to dock
+      D — причалить
     </div>
   )
 })

@@ -3,6 +3,7 @@ import { adapter } from '@/adapter/adapter'
 import { REPAIR_COST } from '@/adapter/seatrade/game/constants'
 import { G, modalWrap, modal, btn, btnPrimary } from '../../theme'
 import { tradeRow, headRow } from './trade-modal.styles'
+import { CoinIcon } from '../coin-icon'
 
 const TradeModal = observer(() => {
   const game = adapter.game
@@ -17,14 +18,14 @@ const TradeModal = observer(() => {
       <div style={{ ...modal, minWidth: 560 }}>
 
         <h2 style={{ margin: '0 0 4px', fontSize: 18, letterSpacing: '0.04em', fontWeight: 600 }}>
-          {port.name} Harbour
+          Гавань · {port.name}
         </h2>
-        <div style={{ color: G.inkDim, fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 18 }}>
-          Market · <b style={{ color: G.gold }}>{player.gold}</b> gold · <b style={{ color: G.gold }}>{player.hold.length}</b>/{player.holdCap} hold
+        <div style={{ color: G.inkDim, fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 4 }}>
+          <span>Рынок</span><span>·</span><b style={{ color: G.gold }}>{player.gold}</b><CoinIcon size={11} /><span>·</span><b style={{ color: G.gold }}>{player.hold.length}</b><span>/{player.holdCap} трюм</span>
         </div>
 
         <div style={headRow}>
-          <span /><span>Good</span><span>Price</span><span>Owned</span><span /><span>Action</span><span />
+          <span /><span>Товар</span><span>Цена</span><span>В трюме</span><span /><span>Купить</span><span>Продать</span>
         </div>
 
         {goods.map(g => {
@@ -37,19 +38,19 @@ const TradeModal = observer(() => {
             <div key={g.id} style={tradeRow}>
               <span>{g.icon}</span>
               <span>{g.name}</span>
-              <span style={{ color: G.gold, fontWeight: 600 }}>{price}g</span>
+              <span style={{ color: G.gold, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}>{price} <CoinIcon /></span>
               <span style={{ color: G.inkDim }}>×{owned}</span>
               <span />
-              <TBtn disabled={!canBuy}  onClick={() => game.tradeBuy(g.id)}>BUY 1</TBtn>
-              <TBtn disabled={!canSell} onClick={() => game.tradeSell(g.id)}>SELL 1</TBtn>
+              <TBtn disabled={!canBuy}  onClick={() => game.tradeBuy(g.id)}>КУПИТЬ</TBtn>
+              <TBtn disabled={!canSell} onClick={() => game.tradeSell(g.id)}>ПРОДАТЬ</TBtn>
             </div>
           )
         })}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 18 }}>
           <div style={{ display: 'flex', gap: 18, fontSize: 12, color: G.inkDim }}>
-            <span>Hull <b style={{ color: G.gold }}>{Math.round(player.hull)}%</b></span>
-            <span>Repair <b style={{ color: G.gold }}>{REPAIR_COST}g</b></span>
+            <span>Корпус <b style={{ color: G.gold }}>{Math.round(player.hull)}%</b></span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>Ремонт <b style={{ color: G.gold, display: 'flex', alignItems: 'center', gap: 3 }}>{REPAIR_COST} <CoinIcon size={12} /></b></span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
@@ -57,10 +58,10 @@ const TradeModal = observer(() => {
               disabled={player.gold < REPAIR_COST || player.hull >= 100}
               onClick={() => game.repair()}
             >
-              Repair (R)
+              Починить (R)
             </button>
             <button style={btnPrimary} onClick={() => game.undock()}>
-              Cast off (Esc)
+              Отчалить (Esc)
             </button>
           </div>
         </div>
@@ -93,6 +94,5 @@ function TBtn({ children, disabled, onClick }: { children: React.ReactNode; disa
     </button>
   )
 }
-
 
 export { TradeModal }

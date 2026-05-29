@@ -13,26 +13,22 @@ function TitleCard({ onStart }: TitleCardProps) {
           SEA<b style={{ color: G.gold, fontWeight: 600 }}>TRADE</b>
         </h1>
 
-        <div style={{ color: G.inkDim, fontSize: 11, letterSpacing: '0.25em', textTransform: 'uppercase', marginBottom: 30 }}>
-          Master of the Seas · 1612
-        </div>
-
         <p style={{ color: G.inkDim, fontSize: 13, lineHeight: 1.7, margin: '10px 0' }}>
-          Four ports. Five goods. Three pirates that won't stop hunting.
+          Четыре порта. Пять товаров. Пираты, которые не дадут покоя.
         </p>
         <p style={{ color: G.inkDim, fontSize: 13, lineHeight: 1.7, margin: '10px 0' }}>
-          Buy low, sail far, sell high. Reach{' '}
-          <b style={{ color: G.gold }}>5,000 gold</b> to retire a legend.
+          Покупай дёшево, продавай дорого. Накопи{' '}
+          <b style={{ color: G.gold }}>5 000 золота</b> и уйди в легенду.
         </p>
         <p style={{ color: G.inkDim, fontSize: 13, lineHeight: 1.7, margin: '10px 0' }}>
-          <Kbd>WASD</Kbd> sail &nbsp; <Kbd>D</Kbd> dock &nbsp; <Kbd>R</Kbd> repair
+          <Kbd>WASD</Kbd> плыть &nbsp; <Kbd>D</Kbd> причалить &nbsp; <Kbd>R</Kbd> починить
         </p>
 
         <button
           style={{ ...btnPrimary, marginTop: 24, fontSize: 13, padding: '10px 28px' }}
           onClick={onStart}
         >
-          Set Sail
+          Поднять паруса
         </button>
 
       </div>

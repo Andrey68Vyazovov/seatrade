@@ -14,7 +14,7 @@ const HudLeft = observer(() => {
 
   return (
     <div style={{ ...panel, width: 220 }}>
-      <div style={h4}>Cargo Hold</div>
+      <div style={h4}>Трюм</div>
       <div
         style={{
           display: "grid",
@@ -70,7 +70,7 @@ const HudLeft = observer(() => {
                 color: G.inkDim,
               }}
             >
-              empty
+              пусто
             </span>
             <span
               style={{
@@ -94,7 +94,7 @@ const HudLeft = observer(() => {
           letterSpacing: "0.1em",
         }}
       >
-        {player.hold.length}/{player.holdCap} slots
+        {player.hold.length}/{player.holdCap} мест
       </div>
     </div>
   );

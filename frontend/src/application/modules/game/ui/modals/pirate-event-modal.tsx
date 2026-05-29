@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
 import type { PirateEventChoice } from '@/adapter/types'
 import { G, modalWrap, modal } from '../../theme'
+import { CoinIcon } from '../coin-icon'
 
 const PirateEventModal = observer(() => {
   const game = adapter.game
@@ -13,29 +14,29 @@ const PirateEventModal = observer(() => {
     <div style={modalWrap}>
       <div style={{ ...modal, maxWidth: 480 }}>
 
-        <h2 style={{ margin: '0 0 4px', fontSize: 18, color: G.danger }}>⚑ Pirates!</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 18, color: G.danger }}>⚑ Пираты!</h2>
         <div style={{ color: G.inkDim, fontSize: 11, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 18 }}>
-          A black sail closes in. Choose your move.
+          Чёрный парус на горизонте. Выбирай.
         </div>
         <p style={{ color: G.inkDim, fontSize: 12, lineHeight: 1.6, margin: 0 }}>
-          They circle your ship, blades drawn. You have a few breaths to decide.
+          Они окружают корабль. Обнажены клинки. Несколько вздохов на решение.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginTop: 18 }}>
 
           <ChoiceBtn onClick={() => resolve('fight')}>
-            FIGHT
-            <small>50% lose 40% cargo</small>
+            СРАЖАТЬСЯ
+            <small>50% — потеря<br />40% груза</small>
           </ChoiceBtn>
 
           <ChoiceBtn onClick={() => resolve('bribe')} disabled={!canBribe}>
-            BRIBE
-            <small>pay 50g</small>
+            ОТКУПИТЬСЯ
+            <small style={{ display: 'flex', alignItems: 'center', gap: 3 }}>заплатить 50 <CoinIcon size={12} /></small>
           </ChoiceBtn>
 
           <ChoiceBtn onClick={() => resolve('flee')}>
-            FLEE
-            <small>70% lose 20% cargo</small>
+            УХОДИТЬ
+            <small>70% — потеря<br />20% груза</small>
           </ChoiceBtn>
 
         </div>

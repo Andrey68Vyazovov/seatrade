@@ -1,11 +1,11 @@
 import { G, panel, kbd } from '../theme'
 
 const keys: Array<{ key: string; label: string }> = [
-  { key: 'WASD',  label: 'sail'   },
-  { key: 'D',     label: 'dock'   },
-  { key: 'R',     label: 'repair' },
-  { key: 'P',     label: 'pause'  },
-  { key: 'Esc',   label: 'close'  },
+  { key: 'WASD',  label: 'плыть'    },
+  { key: 'D',     label: 'причалить' },
+  { key: 'R',     label: 'починить' },
+  { key: 'P',     label: 'пауза'    },
+  { key: 'Esc',   label: 'закрыть'  },
 ]
 
 function HudBottom() {

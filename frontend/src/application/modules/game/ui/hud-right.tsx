@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
 import { G, panel, h4 } from '../theme'
 import { MARKET_VIEW_RANGE } from '@/adapter/seatrade/game/constants'
+import { CoinIcon } from './coin-icon'
 
 const HudRight = observer(() => {
   const game = adapter.game
@@ -10,11 +11,11 @@ const HudRight = observer(() => {
 
   return (
     <div style={{ ...panel, width: 240 }}>
-      <div style={h4}>{inRange ? `${nearestPort.port.name} Market` : 'Market Prices'}</div>
+      <div style={h4}>{inRange ? `Рынок · ${nearestPort.port.name}` : 'Рынок'}</div>
 
       {!inRange ? (
         <div style={{ color: G.inkDim, fontStyle: 'italic', fontSize: 11, textAlign: 'center', padding: '14px 0' }}>
-          Approach a port to see its market.
+          Подойдите к порту, чтобы увидеть цены.
         </div>
       ) : (
         game.goods.map(g => (
@@ -22,8 +23,8 @@ const HudRight = observer(() => {
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {g.icon} {g.name}
             </span>
-            <span style={{ color: G.gold, fontWeight: 600 }}>
-              {nearestPort.port.prices[g.id]}g
+            <span style={{ color: G.gold, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 3 }}>
+              {nearestPort.port.prices[g.id]} <CoinIcon />
             </span>
           </div>
         ))

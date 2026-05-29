@@ -54,6 +54,7 @@ class GameService {
   toast: IToast | null = null
   private eventCheck = 0
   private nextEvent = 12
+  private wreckTimer = 0
 
   constructor() {
     makeAutoObservable(this)
@@ -94,6 +95,7 @@ class GameService {
     this.toast = null
     this.eventCheck = 0
     this.nextEvent = 12
+    this.wreckTimer = 0
     this.phase = 'playing'
   }
 
@@ -112,10 +114,10 @@ class GameService {
 
   repair = () => {
     const { player } = this
-    if (player.hull >= 100)         { this.showToast('Hull is already full');       return }
-    if (player.gold < REPAIR_COST)  { this.showToast('Not enough gold', 'danger'); return }
+    if (player.hull >= 100)         { this.showToast('Корпус уже цел');                   return }
+    if (player.gold < REPAIR_COST)  { this.showToast('Не хватает золота', 'danger');       return }
     this.player = { ...player, gold: player.gold - REPAIR_COST, hull: 100 }
-    this.showToast(`Hull repaired · −${REPAIR_COST}g`, 'gold')
+    this.showToast(`Корпус починен · −${REPAIR_COST}зл`, 'gold')
   }
 
   tradeBuy = (goodId: string) => {
@@ -124,7 +126,7 @@ class GameService {
     if (player.gold < price || player.hold.length >= player.holdCap) return
     this.player = { ...player, gold: player.gold - price, hold: [...player.hold, goodId] }
     const g = GOODS.find(x => x.id === goodId)!
-    this.showToast(`Bought 1 ${g.name} · −${price}g`, 'danger')
+    this.showToast(`Куплено: ${g.name} · −${price}зл`, 'danger')
     this.checkEndgame()
   }
 
@@ -137,7 +139,7 @@ class GameService {
     hold.splice(idx, 1)
     this.player = { ...player, gold: player.gold + price, hold }
     const g = GOODS.find(x => x.id === goodId)!
-    this.showToast(`Sold 1 ${g.name} · +${price}g`, 'gold')
+    this.showToast(`Продано: ${g.name} · +${price}зл`, 'gold')
     this.checkEndgame()
   }
 
@@ -146,20 +148,20 @@ class GameService {
     if (choice === 'fight') {
       if (Math.random() < 0.5) {
         this.loseCargoPct(0.4)
-        this.showToast('Lost the fight · 40% cargo gone', 'danger')
+        this.showToast('Бой проигран · потеряно 40% груза', 'danger')
       } else {
-        this.showToast('Drove them off · no loss', 'gold')
+        this.showToast('Отбились! Груз цел', 'gold')
       }
     } else if (choice === 'bribe') {
-      if (player.gold < 50) { this.showToast('Not enough gold to bribe', 'danger'); return }
+      if (player.gold < 50) { this.showToast('Не хватает золота на откуп', 'danger'); return }
       this.player = { ...this.player, gold: this.player.gold - 50 }
-      this.showToast('Bribed them · −50g', 'danger')
+      this.showToast('Откупились · −50зл', 'danger')
     } else {
       if (Math.random() < 0.7) {
         this.loseCargoPct(0.2)
-        this.showToast('Slipped away · lost 20% cargo', 'danger')
+        this.showToast('Ушли, но потеряли 20% груза', 'danger')
       } else {
-        this.showToast('Outran them clean', 'gold')
+        this.showToast('Оторвались! Груз цел', 'gold')
       }
     }
     this.player = { ...this.player, hull: Math.max(0, this.player.hull - 2) }
@@ -177,6 +179,7 @@ class GameService {
     this.tickPlayer(dt, keys)
     this.tickPirates(dt)
     this.maybeEvent(dt)
+    this.tickWreck(dt)
     this.checkEndgame()
   }
 
@@ -288,16 +291,16 @@ class GameService {
       const lostId = player.hold[idx]
       const g = GOODS.find(x => x.id === lostId)!
       this.player = { ...player, hull: Math.max(0, player.hull - 2), hold: player.hold.filter((_, i) => i !== idx) }
-      this.showToast(`Storm! Lost 1 ${g.name}`, 'danger')
+      this.showToast(`Шторм! Потеряно: ${g.name}`, 'danger')
     } else {
       this.player = { ...player, hull: Math.max(0, player.hull - 2) }
-      this.showToast('Storm! Hold empty — no loss', 'danger')
+      this.showToast('Шторм! Трюм пуст — груз не пострадал', 'danger')
     }
   }
 
   private triggerFind = () => {
     this.player = { ...this.player, gold: this.player.gold + 20, hull: Math.max(0, this.player.hull - 2) }
-    this.showToast('Flotsam · +20g', 'gold')
+    this.showToast('Обломки у борта · +20зл', 'gold')
   }
 
   private loseCargoPct = (pct: number) => {
@@ -310,10 +313,27 @@ class GameService {
     this.player = { ...player, hold }
   }
 
+  // Every 10s while hull < 30%: chance of shipwreck grows linearly toward 100% as hull → 0
+  private tickWreck = (dt: number) => {
+    if (this.player.hull >= 30) { this.wreckTimer = 0; return }
+    this.wreckTimer += dt
+    if (this.wreckTimer < 10) return
+    this.wreckTimer = 0
+    const chance = (30 - this.player.hull) / 30
+    if (Math.random() < chance) {
+      this.player = { ...this.player, hull: 0 }
+      this.showToast('Корабль идёт ко дну!', 'danger')
+      this.phase = 'lose'
+    }
+  }
+
   private checkEndgame = () => {
     if (this.phase === 'win' || this.phase === 'lose') return
     if (this.player.gold >= WIN_GOLD) { this.phase = 'win'; return }
-    if (this.player.gold < 0 || this.player.hull <= 0) this.phase = 'lose'
+    if (this.player.hull <= 0) { this.phase = 'lose'; return }
+    const minPrice = Math.min(...GOODS.map(g => g.min))
+    const broke = this.player.gold < minPrice && this.player.hold.length === 0
+    if (broke) this.phase = 'lose'
   }
 }
 
