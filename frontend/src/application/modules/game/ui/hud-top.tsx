@@ -1,0 +1,47 @@
+import { observer } from 'mobx-react-lite'
+import { adapter } from '@/adapter/adapter'
+import { G, panel } from '../theme'
+
+const HudTop = observer(() => {
+  const { player, phase, speed } = adapter.game
+
+  const phaseLabel = phase === 'paused' ? 'Paused' : phase === 'docked' ? 'Docked' : 'Sailing'
+  const hullPct = Math.max(0, Math.round(player.hull))
+  const hullColor = hullPct > 60 ? G.ok : hullPct > 30 ? G.gold : G.danger
+
+  return (
+    <div style={{ ...panel, display: 'flex', alignItems: 'center', gap: 24, justifyContent: 'center' }}>
+
+      <div>
+        <span style={{ fontSize: 18, fontWeight: 600, color: G.gold }}>
+          {Math.max(0, player.gold)}
+        </span>
+        <span style={{ color: G.inkDim, fontSize: 10, marginLeft: 4, letterSpacing: '0.15em' }}>GOLD</span>
+      </div>
+
+      <div style={{ width: 1, height: 22, background: G.panelLine }} />
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ color: G.inkDim, fontSize: 10, letterSpacing: '0.15em' }}>HULL</span>
+        <div style={{ width: 160, height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${hullPct}%`, background: `linear-gradient(90deg, ${hullColor}, ${G.gold})`, transition: 'width .25s' }} />
+        </div>
+        <span style={{ color: G.inkDim, fontSize: 12, minWidth: 36, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+          {hullPct}%
+        </span>
+      </div>
+
+      <div style={{ width: 1, height: 22, background: G.panelLine }} />
+
+      <div style={{ color: phase === 'paused' ? G.gold : G.inkDim, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+        {phaseLabel}
+        {phase === 'playing' && (
+          <span style={{ color: G.inkDim, marginLeft: 6 }}>· {speed.toFixed(1)}</span>
+        )}
+      </div>
+
+    </div>
+  )
+})
+
+export { HudTop }

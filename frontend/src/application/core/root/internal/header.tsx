@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react'
-import { Link, matchPath, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 import { routes } from '@/application/core'
 

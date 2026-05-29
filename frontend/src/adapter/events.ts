@@ -5,17 +5,28 @@ import type {
   ITokens,
   IUser,
   UpdatePasswordInput,
+  PirateEventChoice,
 } from './types'
 
 export type Events = {
   'auth.register': (input: AuthCredentialsInput) => Promise<ITokens>
-  'auth.login': (input: AuthCredentialsInput) => Promise<ITokens>
-  'auth.refresh': () => Promise<ITokens>
-  'auth.logout': () => Promise<void>
+  'auth.login':    (input: AuthCredentialsInput) => Promise<ITokens>
+  'auth.refresh':  () => Promise<ITokens>
+  'auth.logout':   () => Promise<void>
 
-  'user.read': () => Promise<IUser>
+  'user.read':   () => Promise<IUser>
   'user.update': (input: UpdatePasswordInput) => Promise<IUser>
   'user.delete': () => Promise<void>
+
+  'game.start':          () => Promise<void>
+  'game.reset':          () => Promise<void>
+  'game.toggle-pause':   () => Promise<void>
+  'game.dock':           () => Promise<void>
+  'game.undock':         () => Promise<void>
+  'game.repair':         () => Promise<void>
+  'game.trade.buy':      (goodId: string) => Promise<void>
+  'game.trade.sell':     (goodId: string) => Promise<void>
+  'game.pirate.resolve': (choice: PirateEventChoice) => Promise<void>
 }
 
 const mitt = new Mitt<Events>()

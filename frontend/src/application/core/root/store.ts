@@ -1,80 +1,77 @@
-import { computed } from 'mobx'
-import { _async, _await, Model, model, modelAction, modelFlow, prop } from 'mobx-keystone'
+import { computed, flow, makeObservable, observable } from 'mobx'
 
 import { adapter } from '@/adapter/adapter'
-import { getAccessToken } from '@/application/core/config'
+import { env, getAccessToken } from '@/application/core/config'
 
-@model('Root')
-class Store extends Model({
-  mounted: prop(false),
-  initialized: prop(false),
-  loading: prop(false),
-}) {
-  @computed
-  get accessToken() {
-    return getAccessToken()
+class Store {
+  mounted = false
+  initialized = false
+  loading = false
+
+  // Monotonic counter guarding against React StrictMode's dev-only
+  // mount → unmount → mount double-invoke. The async flows below can otherwise
+  // interleave (unmount resolving after the second mount), leaving the store
+  // permanently at ready === false. Only the latest scheduled operation commits.
+  private generation = 0
+
+  constructor() {
+    makeObservable(this, {
+      mounted: observable,
+      initialized: observable,
+      loading: observable,
+      ready: computed,
+      mount: flow,
+      unmount: flow,
+    })
   }
 
-  @computed
   get isAuthorized() {
-    return Boolean(this.accessToken)
+    if (env.__NODE_ENV__ === 'mock') return false
+    return Boolean(getAccessToken())
   }
 
-  @computed
-  get ready() {
-    return this.mounted && this.initialized && !this.loading
-  }
-
-  @computed
   get user() {
     return adapter.user
   }
 
-  @modelAction
-  setMounted(value: boolean) {
-    this.mounted = value
+  get ready() {
+    return this.mounted && this.initialized && !this.loading
   }
 
-  @modelAction
-  setInitialized(value: boolean) {
-    this.initialized = value
-  }
+  *mount(): Generator<Promise<void>, void, unknown> {
+    const generation = ++this.generation
 
-  @modelAction
-  setLoading(value: boolean) {
-    this.loading = value
-  }
-
-  @modelFlow
-  mount = _async(function* (this: Store) {
-    if (this.mounted) return
-
-    this.setMounted(true)
-    this.setLoading(true)
-    this.setInitialized(false)
+    this.mounted = true
+    this.loading = true
+    this.initialized = false
 
     try {
       if (this.isAuthorized) {
-        yield* _await(adapter.init())
+        yield adapter.init()
       }
     } finally {
-      this.setInitialized(true)
-      this.setLoading(false)
+      if (generation === this.generation) {
+        this.initialized = true
+        this.loading = false
+      }
     }
-  })
+  }
 
-  @modelFlow
-  unmount = _async(function* (this: Store) {
+  *unmount(): Generator<Promise<void>, void, unknown> {
+    const generation = ++this.generation
+
     if (this.isAuthorized) {
-      yield* _await(adapter.destroy())
+      yield adapter.destroy()
     }
 
-    this.setMounted(false)
-    this.setInitialized(false)
-  })
+    if (generation === this.generation) {
+      this.mounted = false
+      this.initialized = false
+    }
+  }
 }
 
-const store = new Store({})
+const store = new Store()
 
 export { Store }
 export default store
