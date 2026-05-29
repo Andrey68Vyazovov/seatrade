@@ -2,7 +2,7 @@ import type { IGood } from '../../types'
 
 export const GOODS: IGood[] = [
   { id: 'fish',   name: 'Fish',   icon: '🐟', min: 8,  max: 15 },
-  { id: 'wood',   name: 'Wood',   icon: '🪵', min: 10, max: 18 },
+  { id: 'wood',   name: 'Wood',   icon: '🌲', min: 10, max: 18 },
   { id: 'coal',   name: 'Coal',   icon: '⚫', min: 12, max: 20 },
   { id: 'wine',   name: 'Wine',   icon: '🍷', min: 25, max: 40 },
   { id: 'spices', name: 'Spices', icon: '🌶️', min: 45, max: 80 },

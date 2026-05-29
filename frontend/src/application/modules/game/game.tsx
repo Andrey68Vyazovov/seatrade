@@ -19,7 +19,6 @@ import { TitleCard }        from './ui/title-card'
 import { PauseCard }        from './ui/pause-card'
 import { DockHint }         from './ui/dock-hint'
 import { Toast }            from './ui/toast'
-import { Compass }          from './ui/compass'
 import { TradeModal }       from './ui/modals/trade-modal'
 import { PirateEventModal } from './ui/modals/pirate-event-modal'
 import { EndgameModal }     from './ui/modals/endgame-modal'
@@ -72,7 +71,6 @@ const GamePage = observer(() => {
 
         <div style={canvasWrap}>
           <GameCanvas ref={canvasRef} />
-          <Compass />
           <Toast />
           <DockHint />
 
