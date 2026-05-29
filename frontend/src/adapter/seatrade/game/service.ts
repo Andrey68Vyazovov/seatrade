@@ -1,4 +1,4 @@
-import { makeAutoObservable } from 'mobx'
+import { makeAutoObservable, runInAction } from 'mobx'
 
 import type { GamePhase, IGood, IPort, IPlayer, IPirate, PirateEventChoice, IToast } from '../../types'
 import {
@@ -6,6 +6,12 @@ import {
   DOCK_RANGE, REPAIR_COST, PIRATE_CHASE_RANGE,
   WIN_GOLD, INITIAL_GOLD, HOLD_CAP,
 } from './constants'
+import { requests } from '../setup'
+import { gameSchema } from './schema'
+
+const gameHttp = requests(gameSchema)
+
+// ---- helpers
 
 function rollPrices(): Record<string, number> {
   const prices: Record<string, number> = {}
@@ -17,13 +23,13 @@ function makePorts(): IPort[] {
   return PORT_DEFS.map(d => ({ ...d, prices: rollPrices() }))
 }
 
-function makePlayer(): IPlayer {
+function makePlayer(gold = INITIAL_GOLD): IPlayer {
   return {
     x: GAME_W / 2, y: GAME_H / 2,
     vx: 0, vy: 0,
     heading: -Math.PI / 2,
     hull: 100,
-    gold: INITIAL_GOLD,
+    gold,
     hold: [],
     holdCap: HOLD_CAP,
     maxSpeed: 5,
@@ -46,6 +52,67 @@ function makePirates(): IPirate[] {
   }))
 }
 
+// ---- balance sync
+
+const OFFLINE_TIMEOUT_MS = 10_000
+
+class BalanceSync {
+  // delta accumulated during docked phase (trade + repair)
+  private dockDelta = 0
+  // queue of unsent immediate deltas (pirate events while offline)
+  private offlineQueue: number[] = []
+  private offlineTimer: ReturnType<typeof setTimeout> | null = null
+
+  resetDock() { this.dockDelta = 0 }
+
+  addDockDelta(delta: number) { this.dockDelta += delta }
+
+  getDockDelta() { return this.dockDelta }
+
+  // Send batched dock delta on undock; returns { gold, game_over } or null on error
+  async flushDock(): Promise<{ gold: number; game_over: boolean } | null> {
+    if (this.dockDelta === 0) return null
+    const delta = this.dockDelta
+    this.dockDelta = 0
+    return this.send(delta)
+  }
+
+  // Immediate send (pirate bribe); queues if offline
+  async sendImmediate(delta: number): Promise<{ gold: number; game_over: boolean } | null> {
+    try {
+      const result = await this.send(delta)
+      return result
+    } catch {
+      this.enqueueOffline(delta)
+      return null
+    }
+  }
+
+  private async send(delta: number): Promise<{ gold: number; game_over: boolean }> {
+    return gameHttp.sync({ delta })
+  }
+
+  private enqueueOffline(delta: number) {
+    this.offlineQueue.push(delta)
+    if (this.offlineTimer) clearTimeout(this.offlineTimer)
+    this.offlineTimer = setTimeout(() => this.flushOffline(), OFFLINE_TIMEOUT_MS)
+  }
+
+  private async flushOffline() {
+    this.offlineTimer = null
+    if (this.offlineQueue.length === 0) return
+    const total = this.offlineQueue.reduce((s, d) => s + d, 0)
+    this.offlineQueue = []
+    try {
+      await this.send(total)
+    } catch {
+      // silently drop after timeout — game has already resolved locally
+    }
+  }
+}
+
+// ---- GameService
+
 class GameService {
   phase: GamePhase = 'title'
   player: IPlayer = makePlayer()
@@ -55,6 +122,7 @@ class GameService {
   private eventCheck = 0
   private nextEvent = 12
   private wreckTimer = 0
+  private balanceSync = new BalanceSync()
 
   constructor() {
     makeAutoObservable(this)
@@ -86,17 +154,31 @@ class GameService {
 
   // ---- user actions
 
-  start = () => { this.phase = 'playing' }
+  start = async () => {
+    try {
+      const { gold } = await gameHttp.start()
+      runInAction(() => { this.player = makePlayer(gold); this.phase = 'playing' })
+    } catch {
+      runInAction(() => { this.player = makePlayer(); this.phase = 'playing' })
+    }
+  }
 
-  reset = () => {
-    this.player = makePlayer()
-    this.ports = makePorts()
-    this.pirates = makePirates()
-    this.toast = null
-    this.eventCheck = 0
-    this.nextEvent = 12
-    this.wreckTimer = 0
-    this.phase = 'playing'
+  reset = async () => {
+    runInAction(() => {
+      this.ports = makePorts()
+      this.pirates = makePirates()
+      this.toast = null
+      this.eventCheck = 0
+      this.nextEvent = 12
+      this.wreckTimer = 0
+      this.balanceSync.resetDock()
+    })
+    try {
+      const { gold } = await gameHttp.start()
+      runInAction(() => { this.player = makePlayer(gold); this.phase = 'playing' })
+    } catch {
+      runInAction(() => { this.player = makePlayer(); this.phase = 'playing' })
+    }
   }
 
   togglePause = () => {
@@ -105,18 +187,29 @@ class GameService {
   }
 
   dock = () => {
-    if (this.phase === 'playing' && this.canDock) this.phase = 'docked'
+    if (this.phase === 'playing' && this.canDock) {
+      this.balanceSync.resetDock()
+      this.phase = 'docked'
+    }
   }
 
-  undock = () => {
-    if (this.phase === 'docked') this.phase = 'playing'
+  undock = async () => {
+    if (this.phase !== 'docked') return
+    runInAction(() => { this.phase = 'playing' })
+    try {
+      const result = await this.balanceSync.flushDock()
+      if (result) runInAction(() => this.applyServerBalance(result))
+    } catch {
+      // optimistic — local state already applied
+    }
   }
 
   repair = () => {
     const { player } = this
-    if (player.hull >= 100)         { this.showToast('Корпус уже цел');                   return }
-    if (player.gold < REPAIR_COST)  { this.showToast('Не хватает золота', 'danger');       return }
+    if (player.hull >= 100)        { this.showToast('Корпус уже цел');                 return }
+    if (player.gold < REPAIR_COST) { this.showToast('Не хватает золота', 'danger');     return }
     this.player = { ...player, gold: player.gold - REPAIR_COST, hull: 100 }
+    this.balanceSync.addDockDelta(-REPAIR_COST)
     this.showToast(`Корпус починен · −${REPAIR_COST}зл`, 'gold')
   }
 
@@ -125,6 +218,7 @@ class GameService {
     const price = this.nearestPort.port.prices[goodId]
     if (player.gold < price || player.hold.length >= player.holdCap) return
     this.player = { ...player, gold: player.gold - price, hold: [...player.hold, goodId] }
+    this.balanceSync.addDockDelta(-price)
     const g = GOODS.find(x => x.id === goodId)!
     this.showToast(`Куплено: ${g.name} · −${price}зл`, 'danger')
     this.checkEndgame()
@@ -138,13 +232,16 @@ class GameService {
     const hold = [...player.hold]
     hold.splice(idx, 1)
     this.player = { ...player, gold: player.gold + price, hold }
+    this.balanceSync.addDockDelta(price)
     const g = GOODS.find(x => x.id === goodId)!
     this.showToast(`Продано: ${g.name} · +${price}зл`, 'gold')
     this.checkEndgame()
   }
 
-  resolvePirateEvent = (choice: PirateEventChoice) => {
+  resolvePirateEvent = async (choice: PirateEventChoice) => {
     const { player } = this
+    let bribeDelta = 0
+
     if (choice === 'fight') {
       if (Math.random() < 0.5) {
         this.loseCargoPct(0.4)
@@ -154,6 +251,7 @@ class GameService {
       }
     } else if (choice === 'bribe') {
       if (player.gold < 50) { this.showToast('Не хватает золота на откуп', 'danger'); return }
+      bribeDelta = -50
       this.player = { ...this.player, gold: this.player.gold - 50 }
       this.showToast('Откупились · −50зл', 'danger')
     } else {
@@ -164,9 +262,16 @@ class GameService {
         this.showToast('Оторвались! Груз цел', 'gold')
       }
     }
+
     this.player = { ...this.player, hull: Math.max(0, this.player.hull - 2) }
     this.phase = 'playing'
-    this.checkEndgame()
+
+    if (bribeDelta !== 0) {
+      const result = await this.balanceSync.sendImmediate(bribeDelta)
+      if (result) runInAction(() => this.applyServerBalance(result))
+    }
+
+    runInAction(() => this.checkEndgame())
   }
 
   showToast = (message: string, kind: IToast['kind'] = 'default') => {
@@ -183,7 +288,15 @@ class GameService {
     this.checkEndgame()
   }
 
-  // ---- private physics
+  // ---- private
+
+  private applyServerBalance = (result: { gold: number; game_over: boolean }) => {
+    this.player = { ...this.player, gold: result.gold }
+    if (result.game_over) {
+      this.showToast('Казна пуста!', 'danger')
+      this.phase = 'lose'
+    }
+  }
 
   private tickPlayer = (_dt: number, keys: Set<string>) => {
     let { x, y, vx, vy, heading, hull, gold, hold, holdCap, maxSpeed } = this.player
@@ -313,7 +426,6 @@ class GameService {
     this.player = { ...player, hold }
   }
 
-  // Every 10s while hull < 30%: chance of shipwreck grows linearly toward 100% as hull → 0
   private tickWreck = (dt: number) => {
     if (this.player.hull >= 30) { this.wreckTimer = 0; return }
     this.wreckTimer += dt

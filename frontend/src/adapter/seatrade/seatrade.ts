@@ -63,15 +63,15 @@ class Seatrade implements IAdapter {
     mitt.on('user.update', this.services.user.update)
     mitt.on('user.delete', this.services.user.delete)
 
-    mitt.on('game.start',          async () => { this.services.game.start() })
-    mitt.on('game.reset',          async () => { this.services.game.reset() })
+    mitt.on('game.start',          async () => { await this.services.game.start() })
+    mitt.on('game.reset',          async () => { await this.services.game.reset() })
     mitt.on('game.toggle-pause',   async () => { this.services.game.togglePause() })
     mitt.on('game.dock',           async () => { this.services.game.dock() })
-    mitt.on('game.undock',         async () => { this.services.game.undock() })
+    mitt.on('game.undock',         async () => { await this.services.game.undock() })
     mitt.on('game.repair',         async () => { this.services.game.repair() })
     mitt.on('game.trade.buy',      async (goodId) => { this.services.game.tradeBuy(goodId) })
     mitt.on('game.trade.sell',     async (goodId) => { this.services.game.tradeSell(goodId) })
-    mitt.on('game.pirate.resolve', async (choice) => { this.services.game.resolvePirateEvent(choice) })
+    mitt.on('game.pirate.resolve', async (choice) => { await this.services.game.resolvePirateEvent(choice) })
   }
 }
 
