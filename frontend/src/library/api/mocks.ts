@@ -18,7 +18,7 @@ export class Mocks {
   }
 
   async setup(instance: AxiosInstance, delay: number = 0): Promise<AxiosMockAdapter> {
-    this.adapter = new AxiosMockAdapter(instance, { delayResponse: delay })
+    this.adapter = new AxiosMockAdapter(instance, { delayResponse: delay, onNoMatch: 'passthrough' })
 
     try {
       for (const path of this.paths) {

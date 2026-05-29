@@ -8,17 +8,17 @@ import type { AuthCredentialsInput } from '@/adapter/types'
 export const useLoginMutation = () =>
   useMutation({
     mutationFn: (input: AuthCredentialsInput) => mitt.emit('auth.login', input),
-    onSuccess: (tokens) => setTokens(tokens),
+    onSuccess: (tokens, input) => setTokens(tokens, input.username),
   })
 
 export const useRegisterMutation = () =>
   useMutation({
     mutationFn: (input: AuthCredentialsInput) => mitt.emit('auth.register', input),
-    onSuccess: (tokens) => setTokens(tokens),
+    onSuccess: (tokens, input) => setTokens(tokens, input.username),
   })
 
 export const useLogoutMutation = () =>
   useMutation({
-    mutationFn: () => mitt.emit('auth.logout'),
+    mutationFn: async () => {},
     onSuccess: () => clearTokens(),
   })

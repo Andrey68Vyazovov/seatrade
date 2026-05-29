@@ -1,0 +1,22 @@
+{
+  "name": "seatrade",
+  "private": true,
+  "scripts": {
+    "up": "docker compose up -d --build",
+    "up:back": "docker compose up -d --build backend",
+    "up:front": "docker compose up -d --build frontend",
+    "down": "docker compose down",
+    "restart": "docker compose restart",
+    "restart:back": "docker compose restart backend",
+    "restart:front": "docker compose restart frontend",
+    "logs": "docker compose logs -f",
+    "logs:back": "docker compose logs -f backend",
+    "logs:front": "docker compose logs -f frontend",
+    "front": "npm run dev:mock --prefix frontend",
+    "build": "npm run build --prefix frontend && cd backend && python -m py_compile src/start.py && echo Backend OK",
+    "build:front": "npm run build --prefix frontend",
+    "lint:front": "npm run lint --prefix frontend",
+    "check:back": "cd backend && python -m py_compile src/start.py && echo OK"
+  },
+  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
+}

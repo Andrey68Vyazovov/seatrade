@@ -15,18 +15,4 @@ export const schema = {
     request: undefined as unknown as RequestInput<never, never, { username: string; password: string }>,
     response: undefined as unknown as ITokens,
   },
-
-  refresh: {
-    url: 'auth/refresh',
-    method: 'post' as const,
-    request: undefined as unknown as RequestInput<never, never, { refresh_token: string }>,
-    response: undefined as unknown as ITokens,
-  },
-
-  logout: {
-    url: 'auth/logout',
-    method: 'post' as const,
-    request: undefined as unknown as RequestInput<never, never, { refresh_token: string }>,
-    response: undefined as unknown as void,
-  },
 }

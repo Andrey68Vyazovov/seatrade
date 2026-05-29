@@ -81,7 +81,7 @@ const GamePage = observer(() => {
           {(game.phase === 'win' || game.phase === 'lose') && <EndgameModal kind={game.phase} />}
         </div>
 
-        <div style={{ gridArea: 'right' }}>
+        <div style={{ gridArea: 'right', display: 'flex', flexDirection: 'column' }}>
           <HudRight />
         </div>
 

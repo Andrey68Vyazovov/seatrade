@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m alembic revision --autogenerate -m \"add users table\")",
+      "PowerShell(Copy-Item C:\\\\dev\\\\seatrade\\\\env\\\\backend.env.example C:\\\\dev\\\\seatrade\\\\env\\\\backend.env)",
+      "PowerShell(Copy-Item C:\\\\dev\\\\seatrade\\\\env\\\\postgres.env.example C:\\\\dev\\\\seatrade\\\\env\\\\postgres.env)"
+    ]
+  }
+}

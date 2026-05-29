@@ -58,8 +58,6 @@ class Seatrade implements IAdapter {
   private subscribe = () => {
     mitt.on('auth.login',    this.services.auth.login)
     mitt.on('auth.register', this.services.auth.register)
-    mitt.on('auth.refresh',  this.services.auth.refresh)
-    mitt.on('auth.logout',   this.services.auth.logout)
 
     mitt.on('user.read',   this.services.user.read)
     mitt.on('user.update', this.services.user.update)

@@ -13,7 +13,7 @@ from models._annotations import (
 class UserModel(Base):
     __tablename__ = "users"
 
-    id: Mapped[BigintPrimaryKey] = mapped_column(Sequence("users_id_sequence"))
+    id: Mapped[BigintPrimaryKey] = mapped_column(autoincrement=True)
     username: Mapped[TextColumn] = mapped_column(unique=True, nullable=False)
     password_hash: Mapped[TextColumn] = mapped_column(nullable=False)
     email: Mapped[TextColumn] = mapped_column(nullable=True)

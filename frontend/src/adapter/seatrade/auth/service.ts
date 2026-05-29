@@ -6,7 +6,7 @@ import type { IError } from '@/library/api'
 import { requests } from '../setup'
 import { createResourceState } from '../state'
 import { schema } from './schema'
-import { toLoginRequest, toRefreshRequest, toRegisterRequest } from './mapper'
+import { toLoginRequest, toRegisterRequest } from './mapper'
 
 const api = requests(schema)
 
@@ -54,36 +54,6 @@ class AuthService {
     this.setLoading()
     try {
       return this.setData(await api.login(toLoginRequest(input)))
-    } catch (error) {
-      this.setError(error as IError)
-      throw error
-    }
-  }
-
-  refresh = async () => {
-    const refreshToken = this.state.data?.refresh_token
-    if (!refreshToken) throw new Error('Missing refresh token')
-
-    this.setLoading()
-    try {
-      return this.setData(await api.refresh(toRefreshRequest({ refresh_token: refreshToken })))
-    } catch (error) {
-      this.setError(error as IError)
-      throw error
-    }
-  }
-
-  logout = async () => {
-    const refreshToken = this.state.data?.refresh_token
-    if (!refreshToken) {
-      await this.destroy()
-      return
-    }
-
-    this.setLoading()
-    try {
-      await api.logout({ refresh_token: refreshToken })
-      await this.destroy()
     } catch (error) {
       this.setError(error as IError)
       throw error

@@ -3,6 +3,12 @@ import { computed, flow, makeObservable, observable } from 'mobx'
 import { adapter } from '@/adapter/adapter'
 import { env, getAccessToken } from '@/application/core/config'
 
+const adapterConfig = {
+  base: env.VITE_API_URL,
+  mock: env.__NODE_ENV__ === 'mock',
+  dev: env.__NODE_ENV__ !== 'production',
+}
+
 class Store {
   mounted = false
   initialized = false
@@ -46,9 +52,8 @@ class Store {
     this.initialized = false
 
     try {
-      if (this.isAuthorized) {
-        yield adapter.init()
-      }
+      yield adapter.setup(adapterConfig)
+      yield adapter.init()
     } finally {
       if (generation === this.generation) {
         this.initialized = true
@@ -60,9 +65,7 @@ class Store {
   *unmount(): Generator<Promise<void>, void, unknown> {
     const generation = ++this.generation
 
-    if (this.isAuthorized) {
-      yield adapter.destroy()
-    }
+    yield adapter.destroy()
 
     if (generation === this.generation) {
       this.mounted = false

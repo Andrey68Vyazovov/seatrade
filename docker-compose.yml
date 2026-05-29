@@ -32,6 +32,8 @@ services:
       - ./postgres/data:/var/lib/postgresql/data
     expose:
       - "5432"
+    ports:
+      - "5433:5432"
     restart: unless-stopped
     networks:
       - seatrade
@@ -48,6 +50,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:9100/api
+        VITE_APP_NAME: Seatrade
     ports:
       - "80:80"
     networks:
