@@ -1,11 +1,12 @@
 import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
+import { PHASE } from '@/adapter/types'
 import { G, panel } from '../theme'
 
 const HudTop = observer(() => {
   const { player, phase, speed } = adapter.game
 
-  const phaseLabel = phase === 'paused' ? 'Пауза' : phase === 'docked' ? 'В порту' : 'Скорость'
+  const phaseLabel = phase === PHASE.Paused ? 'Пауза' : phase === PHASE.Docked ? 'В порту' : 'Скорость'
   const hullPct = Math.max(0, Math.round(player.hull))
   const hullColor = hullPct > 60 ? G.ok : hullPct > 30 ? G.gold : G.danger
 
@@ -33,9 +34,9 @@ const HudTop = observer(() => {
 
       <div style={{ width: 1, height: 22, background: G.panelLine }} />
 
-      <div style={{ display: 'flex', alignItems: 'center', color: phase === 'paused' ? G.gold : G.inkDim, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
+      <div style={{ display: 'flex', alignItems: 'center', color: phase === PHASE.Paused ? G.gold : G.inkDim, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
         {phaseLabel}
-        {phase === 'playing' && (
+        {phase === PHASE.Playing && (
           <span style={{ color: G.inkDim, marginLeft: 6 }}>· {speed.toFixed(1)}</span>
         )}
       </div>

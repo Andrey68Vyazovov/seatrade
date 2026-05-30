@@ -1,14 +1,14 @@
 import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
 import { G, panel, h4 } from '../theme'
-import { MARKET_VIEW_RANGE } from '@/adapter/seatrade/game/constants'
+import { ECONOMY } from '@/adapter/seatrade/game/constants'
 import { CoinIcon } from './coin-icon'
 import { UserPanel } from './user-panel'
 
 const HudRight = observer(() => {
   const game = adapter.game
   const { nearestPort } = game
-  const inRange = nearestPort.dist < MARKET_VIEW_RANGE
+  const inRange = nearestPort.dist < ECONOMY.marketViewRange
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 240, height: '100%' }}>

@@ -1,10 +1,5 @@
 import type { IPlayer, IPort, IPirate } from "@/adapter/types";
-import {
-  GAME_W,
-  GAME_H,
-  DOCK_RANGE,
-  PIRATE_CHASE_RANGE,
-} from "@/adapter/seatrade/game/constants";
+import { WORLD, ECONOMY, PIRATE } from "@/adapter/seatrade/game/constants";
 import { C } from "../theme";
 
 export function render(
@@ -21,20 +16,20 @@ export function render(
 }
 
 function drawSea(ctx: CanvasRenderingContext2D, t: number) {
-  const g = ctx.createLinearGradient(0, 0, 0, GAME_H);
+  const g = ctx.createLinearGradient(0, 0, 0, WORLD.height);
   g.addColorStop(0, C.seaTop);
   g.addColorStop(0.5, C.seaMid);
   g.addColorStop(1, C.seaBot);
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, GAME_W, GAME_H);
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
 
   ctx.save();
   ctx.globalAlpha = 0.18;
   ctx.strokeStyle = C.wave;
   ctx.lineWidth = 1;
-  for (let y = 20; y < GAME_H; y += 24) {
+  for (let y = 20; y < WORLD.height; y += 24) {
     ctx.beginPath();
-    for (let x = 0; x <= GAME_W; x += 8) {
+    for (let x = 0; x <= WORLD.width; x += 8) {
       const dy = Math.sin(x * 0.018 + t * 0.0015 + y * 0.07) * 2.2;
       if (x === 0) ctx.moveTo(x, y + dy);
       else ctx.lineTo(x, y + dy);
@@ -42,9 +37,9 @@ function drawSea(ctx: CanvasRenderingContext2D, t: number) {
     ctx.stroke();
   }
   ctx.globalAlpha = 0.06;
-  for (let y = 8; y < GAME_H; y += 18) {
+  for (let y = 8; y < WORLD.height; y += 18) {
     ctx.beginPath();
-    for (let x = 0; x <= GAME_W; x += 10) {
+    for (let x = 0; x <= WORLD.width; x += 10) {
       const dy = Math.sin(x * 0.025 - t * 0.001 + y * 0.05) * 1.4;
       if (x === 0) ctx.moveTo(x, y + dy);
       else ctx.lineTo(x, y + dy);
@@ -57,16 +52,16 @@ function drawSea(ctx: CanvasRenderingContext2D, t: number) {
   ctx.globalAlpha = 0.04;
   ctx.strokeStyle = C.grid;
   ctx.lineWidth = 1;
-  for (let x = 0; x < GAME_W; x += 80) {
+  for (let x = 0; x < WORLD.width; x += 80) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, GAME_H);
+    ctx.lineTo(x, WORLD.height);
     ctx.stroke();
   }
-  for (let y = 0; y < GAME_H; y += 80) {
+  for (let y = 0; y < WORLD.height; y += 80) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(GAME_W, y);
+    ctx.lineTo(WORLD.width, y);
     ctx.stroke();
   }
   ctx.restore();
@@ -79,7 +74,7 @@ function drawPorts(
 ) {
   for (const p of ports) {
     const dist = Math.hypot(p.x - player.x, p.y - player.y);
-    const near = dist < DOCK_RANGE * 1.5;
+    const near = dist < ECONOMY.dockRange * 1.5;
 
     ctx.save();
 
@@ -105,12 +100,12 @@ function drawPorts(
     ctx.fillStyle = near ? C.portFlagNear : C.portFlagDim;
     ctx.fillRect(p.x, p.y - 14, 8, 5);
 
-    if (dist < DOCK_RANGE) {
+    if (dist < ECONOMY.dockRange) {
       ctx.strokeStyle = C.dockRange;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, DOCK_RANGE, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, ECONOMY.dockRange, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -169,7 +164,7 @@ function drawPirate(
 ) {
   const dist = Math.hypot(player.x - p.x, player.y - p.y);
 
-  if (dist < PIRATE_CHASE_RANGE) {
+  if (dist < PIRATE.chaseRange) {
     ctx.save();
     ctx.strokeStyle = C.pirateRange;
     ctx.setLineDash([4, 5]);

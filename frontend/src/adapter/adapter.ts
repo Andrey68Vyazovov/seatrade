@@ -5,12 +5,14 @@ import { Seatrade } from './seatrade'
 
 import type { ITokens, IUser } from './types'
 import type { GameService } from './seatrade/game'
+import type { ToastService } from './seatrade/toast'
 import type { Config } from '@/library/api'
 
 export abstract class IAdapter {
   public abstract get auth(): ITokens | null
   public abstract get user(): IUser | null
   public abstract get game(): GameService
+  public abstract get toast(): ToastService
 
   public abstract init(): Promise<void>
   public abstract destroy(): Promise<void>
@@ -37,6 +39,10 @@ class Adapter implements IAdapter {
 
   public get game() {
     return this.instance.game
+  }
+
+  public get toast() {
+    return this.instance.toast
   }
 
   public init = async () => {

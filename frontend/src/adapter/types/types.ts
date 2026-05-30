@@ -36,14 +36,36 @@ export type UpdatePasswordInput = {
 
 // ---- Game
 
-export type GamePhase =
-  | 'title'
-  | 'playing'
-  | 'paused'
-  | 'docked'
-  | 'pirate-event'
-  | 'win'
-  | 'lose'
+export const PHASE = {
+  Title:       'title',
+  Playing:     'playing',
+  Paused:      'paused',
+  Docked:      'docked',
+  PirateEvent: 'pirate-event',
+  Win:         'win',
+  Lose:        'lose',
+} as const
+export type GamePhase = typeof PHASE[keyof typeof PHASE]
+
+export const PIRATE_CHOICE = {
+  Fight: 'fight',
+  Bribe: 'bribe',
+  Flee:  'flee',
+} as const
+export type PirateEventChoice = typeof PIRATE_CHOICE[keyof typeof PIRATE_CHOICE]
+
+export const TOAST_KIND = {
+  Default: 'default',
+  Gold:    'gold',
+  Danger:  'danger',
+} as const
+export type ToastKind = typeof TOAST_KIND[keyof typeof TOAST_KIND]
+
+export const PIRATE_MODE = {
+  Drift: 'drift',
+  Chase: 'chase',
+} as const
+export type PirateMode = typeof PIRATE_MODE[keyof typeof PIRATE_MODE]
 
 export type IGood = {
   id: string
@@ -80,17 +102,15 @@ export type IPirate = {
   heading: number
   targetHeading: number
   driftTimer: number
-  mode: 'drift' | 'chase'
+  mode: PirateMode
   speed: number
   cooldown: number
   bounceVx: number
   bounceVy: number
 }
 
-export type PirateEventChoice = 'fight' | 'bribe' | 'flee'
-
 export type IToast = {
   id: number
   message: string
-  kind: 'default' | 'gold' | 'danger'
+  kind: ToastKind
 }

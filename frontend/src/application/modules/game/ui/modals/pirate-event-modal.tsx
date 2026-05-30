@@ -1,12 +1,13 @@
 import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
-import type { PirateEventChoice } from '@/adapter/types'
+import { PIRATE_CHOICE, type PirateEventChoice } from '@/adapter/types'
+import { ENCOUNTER } from '@/adapter/seatrade/game/constants'
 import { G, modalWrap, modal } from '../../theme'
 import { CoinIcon } from '../coin-icon'
 
 const PirateEventModal = observer(() => {
   const game = adapter.game
-  const canBribe = game.player.gold >= 50
+  const canBribe = game.player.gold >= ENCOUNTER.bribeCost
 
   const resolve = (choice: PirateEventChoice) => game.resolvePirateEvent(choice)
 
@@ -24,19 +25,25 @@ const PirateEventModal = observer(() => {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginTop: 18 }}>
 
-          <ChoiceBtn onClick={() => resolve('fight')}>
+          <ChoiceBtn onClick={() => resolve(PIRATE_CHOICE.Fight)}>
             СРАЖАТЬСЯ
-            <small>50% — потеря<br />40% груза</small>
+            <small>
+              {Math.round(ENCOUNTER.fightLoseChance * 100)}% — потеря
+              <br />{Math.round(ENCOUNTER.fightCargoLossPct * 100)}% груза
+            </small>
           </ChoiceBtn>
 
-          <ChoiceBtn onClick={() => resolve('bribe')} disabled={!canBribe}>
+          <ChoiceBtn onClick={() => resolve(PIRATE_CHOICE.Bribe)} disabled={!canBribe}>
             ОТКУПИТЬСЯ
-            <small style={{ display: 'flex', alignItems: 'center', gap: 3 }}>заплатить 50 <CoinIcon size={12} /></small>
+            <small style={{ display: 'flex', alignItems: 'center', gap: 3 }}>заплатить {ENCOUNTER.bribeCost} <CoinIcon size={12} /></small>
           </ChoiceBtn>
 
-          <ChoiceBtn onClick={() => resolve('flee')}>
+          <ChoiceBtn onClick={() => resolve(PIRATE_CHOICE.Flee)}>
             УХОДИТЬ
-            <small>70% — потеря<br />20% груза</small>
+            <small>
+              {Math.round(ENCOUNTER.fleeLoseChance * 100)}% — потеря
+              <br />{Math.round(ENCOUNTER.fleeCargoLossPct * 100)}% груза
+            </small>
           </ChoiceBtn>
 
         </div>

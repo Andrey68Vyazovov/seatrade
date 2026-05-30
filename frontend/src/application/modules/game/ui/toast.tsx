@@ -1,10 +1,11 @@
 import { observer } from 'mobx-react-lite'
 import { useEffect, useState } from 'react'
 import { adapter } from '@/adapter/adapter'
+import { TOAST_KIND } from '@/adapter/types'
 import { G } from '../theme'
 
 const Toast = observer(() => {
-  const { toast } = adapter.game
+  const toast = adapter.toast.current
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -17,7 +18,7 @@ const Toast = observer(() => {
 
   if (!toast) return null
 
-  const color = toast.kind === 'gold' ? G.gold : toast.kind === 'danger' ? G.danger : G.ink
+  const color = toast.kind === TOAST_KIND.Gold ? G.gold : toast.kind === TOAST_KIND.Danger ? G.danger : G.ink
 
   return (
     <div style={{

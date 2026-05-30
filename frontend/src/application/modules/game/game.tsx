@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { observer } from 'mobx-react-lite'
 
 import { adapter } from '@/adapter/adapter'
+import { PHASE } from '@/adapter/types'
 import { render } from './canvas/renderers'
 import { GameCanvas } from './canvas/game-canvas'
 import { useKeyboard } from './hooks/use-keyboard'
@@ -44,12 +45,12 @@ const GamePage = observer(() => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase()
-      if (k === 'd' && game.phase === 'playing' && game.canDock) game.dock()
-      if (k === 'r' && game.phase === 'playing' && game.canDock) game.repair()
-      if (k === 'p' && game.phase !== 'docked') game.togglePause()
+      if (k === 'd' && game.phase === PHASE.Playing && game.canDock) game.dock()
+      if (k === 'r' && game.phase === PHASE.Playing && game.canDock) game.repair()
+      if (k === 'p' && game.phase !== PHASE.Docked) game.togglePause()
       if (k === 'escape') {
-        if (game.phase === 'docked')  game.undock()
-        if (game.phase === 'paused')  game.togglePause()
+        if (game.phase === PHASE.Docked)  game.undock()
+        if (game.phase === PHASE.Paused)  game.togglePause()
       }
     }
     window.addEventListener('keydown', onKey)
@@ -74,11 +75,11 @@ const GamePage = observer(() => {
           <Toast />
           <DockHint />
 
-          {game.phase === 'title'        && <TitleCard onStart={() => game.start()} />}
-          {game.phase === 'paused'       && <PauseCard />}
-          {game.phase === 'docked'       && <TradeModal />}
-          {game.phase === 'pirate-event' && <PirateEventModal />}
-          {(game.phase === 'win' || game.phase === 'lose') && <EndgameModal kind={game.phase} />}
+          {game.phase === PHASE.Title       && <TitleCard onStart={() => game.start()} />}
+          {game.phase === PHASE.Paused      && <PauseCard />}
+          {game.phase === PHASE.Docked      && <TradeModal />}
+          {game.phase === PHASE.PirateEvent && <PirateEventModal />}
+          {(game.phase === PHASE.Win || game.phase === PHASE.Lose) && <EndgameModal kind={game.phase} />}
         </div>
 
         <div style={{ gridArea: 'right', display: 'flex', flexDirection: 'column' }}>

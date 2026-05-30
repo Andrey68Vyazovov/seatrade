@@ -1,13 +1,13 @@
 import { forwardRef } from 'react'
-import { GAME_W, GAME_H } from '@/adapter/seatrade/game/constants'
+import { WORLD } from '@/adapter/seatrade/game/constants'
 
 const GameCanvas = forwardRef<HTMLCanvasElement>(function GameCanvas(_, ref) {
   return (
     <canvas
       ref={ref}
-      width={GAME_W}
-      height={GAME_H}
-      style={{ display: 'block', width: GAME_W, height: GAME_H }}
+      width={WORLD.width}
+      height={WORLD.height}
+      style={{ display: 'block', width: WORLD.width, height: WORLD.height }}
     />
   )
 })

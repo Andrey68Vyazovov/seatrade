@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { adapter } from "@/adapter/adapter";
-import { REPAIR_COST } from "@/adapter/seatrade/game/constants";
+import { ECONOMY, PLAYER } from "@/adapter/seatrade/game/constants";
 import { G, modalWrap, modal, btn, btnPrimary } from "../../theme";
 import { tradeRow, headRow } from "./trade-modal.styles";
 import { CoinIcon } from "../coin-icon";
@@ -115,7 +115,7 @@ const TradeModal = observer(() => {
                   gap: 3,
                 }}
               >
-                {REPAIR_COST} <CoinIcon size={12} />
+                {ECONOMY.repairCost} <CoinIcon size={12} />
               </b>
             </span>
           </div>
@@ -124,13 +124,13 @@ const TradeModal = observer(() => {
               style={{
                 ...btn,
                 opacity:
-                  player.gold < REPAIR_COST || player.hull >= 100 ? 0.4 : 1,
+                  player.gold < ECONOMY.repairCost || player.hull >= PLAYER.maxHull ? 0.4 : 1,
                 cursor:
-                  player.gold < REPAIR_COST || player.hull >= 100
+                  player.gold < ECONOMY.repairCost || player.hull >= PLAYER.maxHull
                     ? "not-allowed"
                     : "pointer",
               }}
-              disabled={player.gold < REPAIR_COST || player.hull >= 100}
+              disabled={player.gold < ECONOMY.repairCost || player.hull >= PLAYER.maxHull}
               onClick={() => game.repair()}
             >
               Починить (R)

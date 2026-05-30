@@ -7,19 +7,31 @@ import setup from './setup'
 import { AuthService } from './auth'
 import { UserService } from './user'
 import { GameService } from './game'
+import { ToastService } from './toast'
 
 import type { ITokens, IUser } from '../types'
 
 class Seatrade implements IAdapter {
   public setup = setup
 
-  private services = {
-    auth: new AuthService(),
-    user: new UserService(),
-    game: new GameService(),
+  private services: {
+    auth: AuthService
+    user: UserService
+    toast: ToastService
+    game: GameService
   }
 
   private initialized = false
+
+  constructor() {
+    const toast = new ToastService()
+    this.services = {
+      auth: new AuthService(),
+      user: new UserService(),
+      toast,
+      game: new GameService(toast),
+    }
+  }
 
   public init = async () => {
     if (this.initialized) return
@@ -29,6 +41,7 @@ class Seatrade implements IAdapter {
 
     await this.services.auth.init()
     await this.services.user.init()
+    await this.services.toast.init()
   }
 
   public destroy = async () => {
@@ -37,6 +50,7 @@ class Seatrade implements IAdapter {
 
     await this.services.auth.destroy()
     await this.services.user.destroy()
+    await this.services.toast.destroy()
   }
 
   public emit = mitt.emit
@@ -53,6 +67,10 @@ class Seatrade implements IAdapter {
 
   public get game(): GameService {
     return this.services.game
+  }
+
+  public get toast(): ToastService {
+    return this.services.toast
   }
 
   private subscribe = () => {
