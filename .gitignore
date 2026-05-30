@@ -2,6 +2,11 @@
 config.yml
 .DS_Store
 
+# Agent docs and local settings (Claude Code)
+CLAUDE.md
+CONTEXT.md
+.claude/
+
 # Python
 __pycache__/
 *.py[codz]
