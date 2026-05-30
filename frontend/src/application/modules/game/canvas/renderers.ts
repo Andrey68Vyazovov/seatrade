@@ -1,5 +1,5 @@
 import type { IPlayer, IPort, IPirate } from "@/adapter/types";
-import { WORLD, ECONOMY, PIRATE } from "@/adapter/seatrade/game/constants";
+import { WORLD, ECONOMY, PIRATE } from "@/adapter/seatrade/game/config";
 import { C } from "../theme";
 
 export function render(

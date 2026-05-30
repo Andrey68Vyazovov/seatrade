@@ -1,0 +1,22 @@
+export const PIRATE = {
+  maxCount:           3,
+  spawnInterval:      30,
+  invincibleDuration: 3,
+  spawns: [
+    { x: 440, y: 200 },
+    { x: 200, y: 420 },
+    { x: 660, y: 380 },
+  ],
+  speed:          2,
+  chaseRange:     150,
+  turnRateChase:  0.045,
+  turnRateDrift:  0.025,
+  bounceDecay:    0.85,
+  boundsPad:      20,
+  collisionDist:  22,
+  hitBounce:      4,
+  hitCooldown:    4,
+  driftTimerMin:  3,
+  driftTimerVar:  3,
+  postHitDrift:   2,
+} as const

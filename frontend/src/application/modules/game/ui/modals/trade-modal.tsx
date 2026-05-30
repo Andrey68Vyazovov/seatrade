@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { adapter } from "@/adapter/adapter";
-import { ECONOMY, PLAYER } from "@/adapter/seatrade/game/constants";
+import { ECONOMY, PLAYER } from "@/adapter/seatrade/game/config";
 import { G, modalWrap, modal, btn, btnPrimary } from "../../theme";
 import { tradeRow, headRow } from "./trade-modal.styles";
 import { CoinIcon } from "../coin-icon";

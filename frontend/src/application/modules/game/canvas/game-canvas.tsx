@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { WORLD } from '@/adapter/seatrade/game/constants'
+import { WORLD } from '@/adapter/seatrade/game/config'
 
 const GameCanvas = forwardRef<HTMLCanvasElement>(function GameCanvas(_, ref) {
   return (

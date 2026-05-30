@@ -1,6 +1,6 @@
-import { requests } from '../setup'
-import { gameSchema } from './schema'
-import { SYNC } from './constants'
+import { requests } from '../../setup'
+import { gameSchema } from '../schema'
+import { SYNC } from '../config'
 
 const gameHttp = requests(gameSchema)
 

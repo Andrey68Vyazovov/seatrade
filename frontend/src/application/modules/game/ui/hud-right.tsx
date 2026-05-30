@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite'
 import { adapter } from '@/adapter/adapter'
 import { G, panel, h4 } from '../theme'
-import { ECONOMY } from '@/adapter/seatrade/game/constants'
+import { ECONOMY } from '@/adapter/seatrade/game/config'
 import { CoinIcon } from './coin-icon'
 import { UserPanel } from './user-panel'
 
