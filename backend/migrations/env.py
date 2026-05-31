@@ -14,11 +14,11 @@ if config.config_file_name is not None:
 
 
 def get_url() -> str:
-    host = os.environ.get("POSTGRES_CONFIG__HOST", "localhost")
-    port = os.environ.get("POSTGRES_CONFIG__PORT", "5432")
-    user = os.environ.get("POSTGRES_CONFIG__USER", "seatrade")
-    password = os.environ.get("POSTGRES_CONFIG__PASSWORD", "seatrade")
-    db = os.environ.get("POSTGRES_CONFIG__DATABASE_NAME", "seatrade")
+    host     = os.environ["POSTGRES_CONFIG__HOST"]
+    port     = os.environ["POSTGRES_CONFIG__PORT"]
+    user     = os.environ["POSTGRES_CONFIG__USER"]
+    password = os.environ["POSTGRES_CONFIG__PASSWORD"]
+    db       = os.environ["POSTGRES_CONFIG__DATABASE_NAME"]
     return f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{db}"
 
 
@@ -27,6 +27,7 @@ from models._base_class import Base
 from models._out_log import OutLog      # noqa: F401
 from models._error_log import ErrorLog  # noqa: F401
 from seatrade.infrastructure.repositories.users_repository.models import UserModel  # noqa: F401
+from seatrade.infrastructure.repositories.goods_repository.models import GoodModel  # noqa: F401
 
 target_metadata = Base.metadata
 

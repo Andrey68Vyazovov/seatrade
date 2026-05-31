@@ -2,7 +2,7 @@ import asyncio
 
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from seatrade.infrastructure.repositories import PostgresConfig, PostgresUsersRepository, SessionProvider
+from seatrade.infrastructure.repositories import PostgresConfig, PostgresUsersRepository, PostgresGoodsRepository, SessionProvider
 from seatrade.infrastructure.password_hasher import Argon2PasswordHasher
 from seatrade.infrastructure.token_encoder import HMACTokenEncoder, TokenEncoderConfig
 from seatrade.presenter import APIServer
@@ -22,6 +22,7 @@ async def main() -> None:
     engine = create_async_engine(db_config.build_dsn(), echo=False)
 
     users_repo = PostgresUsersRepository(session_provider)
+    goods_repo = PostgresGoodsRepository(session_provider)
 
     password_hasher = Argon2PasswordHasher()
     token_encoder_config = TokenEncoderConfig(secret=config.tokens_config.secret)
@@ -40,6 +41,7 @@ async def main() -> None:
 
     usecases = UseCaseBuilder(
         users_repo=users_repo,
+        goods_repo=goods_repo,
         password_hasher=password_hasher,
         tokens_service=tokens_service,
         admin_credentials=admin_credentials,
