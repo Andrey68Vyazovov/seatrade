@@ -3,7 +3,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from ..dependencies import require_admin, usecases
+from .. import dependencies
+from ..dependencies import require_admin
 
 goods_admin_router = APIRouter(prefix="/goods", dependencies=[Depends(require_admin)])
 
@@ -20,19 +21,23 @@ AVAILABLE_ICONS = [
     {"emoji": "🍺", "label": "Пиво"},
     {"emoji": "🥩", "label": "Мясо"},
     {"emoji": "🧂", "label": "Соль"},
-    {"emoji": "🪵", "label": "Брёвна"},
+    {"emoji": "🌳", "label": "Брёвна"},
     {"emoji": "⚓", "label": "Железо"},
-    {"emoji": "🪙", "label": "Монеты"},
+    {"emoji": "💰", "label": "Золото"},
     {"emoji": "🏺", "label": "Керамика"},
-    {"emoji": "📜", "label": "Свитки"},
+    {"emoji": "📜", "label": "Бумага"},
     {"emoji": "🧈", "label": "Масло"},
-    {"emoji": "🫙", "label": "Масло (раст.)"},
+    {"emoji": "🍶", "label": "Масло (раст.)"},
     {"emoji": "🍯", "label": "Мёд"},
-    {"emoji": "🌿", "label": "Травы"},
+    {"emoji": "🌿", "label": "Оливки"},
     {"emoji": "🦪", "label": "Жемчуг"},
     {"emoji": "🍎", "label": "Фрукты"},
     {"emoji": "🧪", "label": "Зелья"},
-    {"emoji": "🪨", "label": "Камень"},
+    {"emoji": "🧶", "label": "Пряжа"},
+    {"emoji": "🔨", "label": "Инструменты"},
+    {"emoji": "🏹", "label": "Лук"},
+    {"emoji": "🧱", "label": "Кирпич"},
+    {"emoji": "💍", "label": "Драгоценности"},
 ]
 
 
@@ -90,14 +95,14 @@ async def list_icons():
 
 @goods_admin_router.get("", response_model=list[GoodResponse])
 async def list_goods():
-    goods = await usecases.goods.list_all.execute()
+    goods = await dependencies.usecases.goods.list_all.execute()
     return [GoodResponse.from_domain(g) for g in goods]
 
 
 @goods_admin_router.post("", response_model=GoodResponse, status_code=201)
 async def create_good(body: CreateGoodRequest):
     try:
-        good = await usecases.goods.create.execute(
+        good = await dependencies.usecases.goods.create.execute(
             name=body.name,
             icon=body.icon,
             min_price=body.min_price,
@@ -112,7 +117,7 @@ async def create_good(body: CreateGoodRequest):
 @goods_admin_router.patch("/{good_id}", response_model=GoodResponse)
 async def update_good(good_id: UUID, body: UpdateGoodRequest):
     try:
-        good = await usecases.goods.update.execute(
+        good = await dependencies.usecases.goods.update.execute(
             good_id=good_id,
             name=body.name,
             icon=body.icon,
@@ -130,6 +135,6 @@ async def update_good(good_id: UUID, body: UpdateGoodRequest):
 @goods_admin_router.delete("/{good_id}", status_code=204)
 async def delete_good(good_id: UUID):
     try:
-        await usecases.goods.delete.execute(good_id)
+        await dependencies.usecases.goods.delete.execute(good_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
