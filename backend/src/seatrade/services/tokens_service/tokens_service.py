@@ -28,5 +28,9 @@ class TokensService:
             expires_at=datetime.utcnow() + timedelta(seconds=self._config.refresh_token_ttl),
         )
 
+    def create_admin_token(self) -> Tokens:
+        access_token = self._encoder.encode("admin")
+        return Tokens(access_token=access_token, refresh_token="")
+
     def decode_access_token(self, token: str):
         return self._encoder.decode(token)

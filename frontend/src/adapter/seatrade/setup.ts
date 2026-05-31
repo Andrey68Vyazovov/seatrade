@@ -1,5 +1,5 @@
 import { Client, Requests, Errors, Mocks, Logger, type Config, type Schema } from '@/library/api'
-import { getAccessToken } from '@/application/core/config'
+import { tokenStorage } from '@/application/core/token-storage'
 
 const errors = new Errors({})
 
@@ -12,7 +12,7 @@ const setup = async (config: Config) => {
   const { instance } = new Client(config, logger, errors.create)
 
   instance.interceptors.request.use((request) => {
-    const token = getAccessToken()
+    const token = tokenStorage.getAccess()
     if (token) {
       request.headers = request.headers ?? {}
       request.headers['Authorization'] = `Bearer ${token}`

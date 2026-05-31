@@ -8,6 +8,7 @@ from seatrade.infrastructure.token_encoder import HMACTokenEncoder, TokenEncoder
 from seatrade.presenter import APIServer
 from seatrade.services.tokens_service import TokensService, TokensServiceConfig
 from seatrade.usecases.usecase_builder import UseCaseBuilder
+from seatrade.usecases.auth.usecase_builder import AdminCredentials
 from utils.config import Config
 
 
@@ -32,10 +33,16 @@ async def main() -> None:
     )
     tokens_service = TokensService(token_encoder, tokens_service_config)
 
+    admin_credentials = AdminCredentials(
+        username=config.admin_config.username,
+        password_hash=config.admin_config.password_hash,
+    )
+
     usecases = UseCaseBuilder(
         users_repo=users_repo,
         password_hasher=password_hasher,
         tokens_service=tokens_service,
+        admin_credentials=admin_credentials,
     ).build_use_cases()
 
     server = APIServer(usecases=usecases, tokens_service=tokens_service, engine=engine)

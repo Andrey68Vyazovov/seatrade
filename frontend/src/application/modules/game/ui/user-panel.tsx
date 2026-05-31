@@ -1,15 +1,15 @@
 import { useNavigate } from 'react-router'
-import { getUsername, clearTokens } from '@/application/core/config/tokens'
+import { tokenStorage } from '@/application/core/token-storage'
 import { routes } from '@/application/core/config/router-endpoints'
 import { G } from '../theme'
 
 function UserPanel() {
   const navigate = useNavigate()
-  const username = getUsername()
+  const username = tokenStorage.getUsername()
   const letter = username ? username[0].toUpperCase() : '?'
 
   const handleLogout = () => {
-    clearTokens()
+    tokenStorage.clearPlayer()
     navigate(routes.auth.path, { replace: true })
   }
 

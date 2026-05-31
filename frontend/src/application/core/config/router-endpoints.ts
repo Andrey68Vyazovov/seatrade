@@ -14,6 +14,11 @@ const routes = {
     path: '/register',
     label: 'Регистрация',
   },
+  admin: {
+    root: '/admin',
+    path: '/admin',
+    label: 'Адмиралтейство',
+  },
   not_found: {
     root: '/not-found',
     path: '/not-found',

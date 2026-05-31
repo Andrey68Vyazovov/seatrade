@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useLoginMutation, useRegisterMutation } from './api/mutations'
+import { routes } from '@/application/core'
 import { G, outerWrap, btn, btnPrimary } from '@/application/modules/game/theme'
 
 function AuthPage() {
@@ -29,8 +30,8 @@ function AuthPage() {
     setLocalError(null)
 
     try {
-      await mutation.mutateAsync({ username, password })
-      navigate('/')
+      const tokens = await mutation.mutateAsync({ username, password })
+      navigate(tokens.role === 'admin' ? routes.admin.path : routes.main.path)
     } catch {
       // error shown via mutation.error
     }

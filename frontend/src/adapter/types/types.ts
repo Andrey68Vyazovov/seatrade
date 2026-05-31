@@ -9,6 +9,7 @@ export type ResourceState<T, E = unknown> = {
 export type ITokens = {
   access_token: string
   token_type: string
+  role: 'user' | 'admin'
 }
 
 export type IUser = {

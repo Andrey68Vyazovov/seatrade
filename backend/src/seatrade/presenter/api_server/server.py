@@ -10,7 +10,7 @@ from seatrade.services.tokens_service.tokens_service import TokensService
 from seatrade.usecases.usecase_builder import UseCases
 
 from .errors_handler import EXCEPTION_HANDLERS
-from .routers import auth_router, game_router, dependencies
+from .routers import auth_router, game_router, admin_router, dependencies
 
 logging.basicConfig(
     level=logging.INFO,
@@ -68,6 +68,7 @@ class APIServer:
 
         app.include_router(auth_router)
         app.include_router(game_router)
+        app.include_router(admin_router)
 
         app.add_middleware(
             CORSMiddleware,

@@ -27,8 +27,14 @@ class TokensConfig(BaseModel):
     refresh_token_ttl_seconds: int
 
 
+class AdminConfig(BaseModel):
+    username: StrictStr
+    password_hash: StrictStr
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(env_nested_delimiter="__")
 
     postgres_config: PostgresConfig
     tokens_config: TokensConfig
+    admin_config: AdminConfig

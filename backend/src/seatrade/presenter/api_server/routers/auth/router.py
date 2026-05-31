@@ -18,7 +18,7 @@ async def register(body: RegisterRequest):
 @auth_router.post("/login", response_model=TokensResponse)
 async def login(body: LoginRequest):
     try:
-        tokens = await dependencies.usecases.auth.login.execute(body.username, body.password)
-        return TokensResponse(access_token=tokens.access_token)
+        result = await dependencies.usecases.auth.login.execute(body.username, body.password)
+        return TokensResponse(access_token=result.tokens.access_token, role=result.role)
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))

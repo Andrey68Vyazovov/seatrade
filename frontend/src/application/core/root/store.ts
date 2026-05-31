@@ -1,7 +1,8 @@
 import { computed, flow, makeObservable, observable } from 'mobx'
 
 import { adapter } from '@/adapter/adapter'
-import { env, getAccessToken } from '@/application/core/config'
+import { env } from '@/application/core/config'
+import { tokenStorage } from '@/application/core/token-storage'
 
 const adapterConfig = {
   base: env.VITE_API_URL,
@@ -33,7 +34,7 @@ class Store {
 
   get isAuthorized() {
     if (env.__NODE_ENV__ === 'mock') return false
-    return Boolean(getAccessToken())
+    return Boolean(tokenStorage.getAccess())
   }
 
   get user() {
