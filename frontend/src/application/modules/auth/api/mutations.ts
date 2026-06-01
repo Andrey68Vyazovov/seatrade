@@ -9,22 +9,22 @@ export const useLoginMutation = () =>
   useMutation({
     mutationFn: (input: AuthCredentialsInput) => mitt.emit('auth.login', input),
     onSuccess: (tokens, input) => {
-      if (tokens.role === 'admin') {
-        tokenStorage.setAdmin(tokens.access_token)
-      } else {
-        tokenStorage.setPlayer(tokens.access_token, input.username)
-      }
+      tokenStorage.set(
+        tokens.access_token,
+        tokens.role,
+        tokens.role === 'user' ? input.username : undefined,
+      )
     },
   })
 
 export const useRegisterMutation = () =>
   useMutation({
     mutationFn: (input: AuthCredentialsInput) => mitt.emit('auth.register', input),
-    onSuccess: (tokens, input) => tokenStorage.setPlayer(tokens.access_token, input.username),
+    onSuccess: (tokens, input) => tokenStorage.set(tokens.access_token, 'user', input.username),
   })
 
 export const useLogoutMutation = () =>
   useMutation({
     mutationFn: async () => {},
-    onSuccess: () => tokenStorage.clearPlayer(),
+    onSuccess: () => tokenStorage.clear(),
   })

@@ -34,7 +34,7 @@ class Store {
 
   get isAuthorized() {
     if (env.__NODE_ENV__ === 'mock') return false
-    return Boolean(tokenStorage.getAccess())
+    return Boolean(tokenStorage.get())
   }
 
   get user() {

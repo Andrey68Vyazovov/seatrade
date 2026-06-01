@@ -9,8 +9,8 @@ auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
 @auth_router.post("/register", response_model=TokensResponse)
 async def register(body: RegisterRequest):
     try:
-        tokens = await dependencies.usecases.auth.register.execute(body.username, body.password)
-        return TokensResponse(access_token=tokens.access_token)
+        result = await dependencies.usecases.auth.register.execute(body.username, body.password)
+        return TokensResponse(access_token=result.tokens.access_token, role=result.role)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

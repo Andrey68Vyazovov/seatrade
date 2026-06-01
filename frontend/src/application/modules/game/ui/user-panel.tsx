@@ -9,7 +9,7 @@ function UserPanel() {
   const letter = username ? username[0].toUpperCase() : '?'
 
   const handleLogout = () => {
-    tokenStorage.clearPlayer()
+    tokenStorage.clear()
     navigate(routes.auth.path, { replace: true })
   }
 

@@ -11,13 +11,13 @@ const MainPage  = lazy(() => import('@/application/modules/game/game').then(m =>
 const AdminPage = lazy(() => import('@/application/modules/admin/admin').then(m => ({ default: m.AdminPage })))
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
-  if (tokenStorage.getAdmin()) return <Navigate to={routes.admin.path} replace />
-  if (!tokenStorage.getAccess()) return <Navigate to={routes.auth.path} replace />
+  if (tokenStorage.getRole() === 'admin') return <Navigate to={routes.admin.path} replace />
+  if (!tokenStorage.get()) return <Navigate to={routes.auth.path} replace />
   return <>{children}</>
 }
 
 function RequireAdmin({ children }: { children: React.ReactNode }) {
-  if (!tokenStorage.getAdmin()) return <Navigate to={routes.auth.path} replace />
+  if (tokenStorage.getRole() !== 'admin') return <Navigate to={routes.auth.path} replace />
   return <>{children}</>
 }
 

@@ -1,27 +1,23 @@
 const KEYS = {
-  access:   'access_token',
-  admin:    'admin_token',
+  token:    'token',
+  role:     'role',
   username: 'username',
 } as const
 
 export const tokenStorage = {
-  getAccess:   () => localStorage.getItem(KEYS.access),
-  getAdmin:    () => localStorage.getItem(KEYS.admin),
+  get:         () => localStorage.getItem(KEYS.token),
+  getRole:     () => localStorage.getItem(KEYS.role) as 'user' | 'admin' | null,
   getUsername: () => localStorage.getItem(KEYS.username) ?? '',
 
-  setPlayer: (token: string, username?: string) => {
-    localStorage.setItem(KEYS.access, token)
+  set: (token: string, role: 'user' | 'admin', username?: string) => {
+    localStorage.setItem(KEYS.token, token)
+    localStorage.setItem(KEYS.role, role)
     if (username) localStorage.setItem(KEYS.username, username)
   },
-  setAdmin: (token: string) => {
-    localStorage.setItem(KEYS.admin, token)
-  },
 
-  clearPlayer: () => {
-    localStorage.removeItem(KEYS.access)
+  clear: () => {
+    localStorage.removeItem(KEYS.token)
+    localStorage.removeItem(KEYS.role)
     localStorage.removeItem(KEYS.username)
-  },
-  clearAdmin: () => {
-    localStorage.removeItem(KEYS.admin)
   },
 }

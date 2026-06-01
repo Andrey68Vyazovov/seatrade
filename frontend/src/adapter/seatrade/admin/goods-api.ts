@@ -1,4 +1,4 @@
-import { adminRequests } from '../setup'
+import { requests } from '../setup'
 import { adminGoodsSchema } from './schema'
 
-export const goodsApi = adminRequests(adminGoodsSchema)
+export const goodsApi = requests(adminGoodsSchema)

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Literal
 
 from seatrade.domain.users.entities import User
 from seatrade.interfaces.users_repository import UsersRepository
@@ -16,7 +17,7 @@ class AdminCredentials:
 @dataclass
 class LoginResult:
     tokens: Tokens
-    role: str  # 'user' | 'admin'
+    role: Literal['user', 'admin']
 
 
 @dataclass
@@ -38,7 +39,7 @@ class RegisterUseCase:
         self._tokens_service = tokens_service
         self._admin_credentials = admin_credentials
 
-    async def execute(self, username: str, password: str) -> Tokens:
+    async def execute(self, username: str, password: str) -> LoginResult:
         # Prevent squatting the admin username
         if username == self._admin_credentials.username:
             raise ValueError("User already exists")
@@ -52,7 +53,7 @@ class RegisterUseCase:
             password_hash=self._password_hasher.hash(password),
         )
         created = await self._users_repo.create(user)
-        return self._tokens_service.create_tokens(created.id)
+        return LoginResult(tokens=self._tokens_service.create_tokens(created.id), role='user')
 
 
 class LoginUseCase:

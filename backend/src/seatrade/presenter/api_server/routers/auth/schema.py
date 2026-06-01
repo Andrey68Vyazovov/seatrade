@@ -25,7 +25,9 @@ class RegisterRequest(BaseModel):
         return v
 
 
+from typing import Literal
+
 class TokensResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    role: str = "user"
+    role: Literal['user', 'admin'] = 'user'

@@ -18,7 +18,7 @@ function AdminPage() {
   const [activeTab, setActiveTab] = useState<TabId>("goods");
 
   const handleLogout = () => {
-    tokenStorage.clearAdmin();
+    tokenStorage.clear();
     navigate(routes.auth.path, { replace: true });
   };
 
