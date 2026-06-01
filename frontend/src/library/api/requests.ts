@@ -111,7 +111,12 @@ export class Requests {
     return requestConfig
   }
 
-  static request = <C extends Schema[string]>(config: C, data?: C['request'], options?: Options) => {
+  static request = <C extends Schema[string]>(
+    config: C,
+    data?: C['request'],
+    options?: Options,
+    axiosInstance?: AxiosInstance,
+  ) => {
     type Res = C['response'] extends (...args: never[]) => infer R ? R : C['response']
 
     const requestConfig = Requests.prepare(config, data)
@@ -122,10 +127,10 @@ export class Requests {
       data: requestConfig.data
     })
 
-    if (Requests.queue.has(key)) return Requests.queue.get(key) as Promise<Res>
+    if (!axiosInstance && Requests.queue.has(key)) return Requests.queue.get(key) as Promise<Res>
 
     const request = () => {
-      const instance = Requests.instance
+      const instance = axiosInstance ?? Requests.instance
 
       if (!instance) throw new Error('Instance not setupd')
 
@@ -142,17 +147,20 @@ export class Requests {
     }
 
     const opts = { ...defaultOptions, ...options }
-    const promise = retry(request, opts.retries, opts.delay, opts.shouldRetry).finally(() => Requests.queue.delete(key))
+    const promise = retry(request, opts.retries, opts.delay, opts.shouldRetry)
 
-    Requests.queue.set(key, promise)
+    if (!axiosInstance) {
+      promise.finally(() => Requests.queue.delete(key))
+      Requests.queue.set(key, promise)
+    }
 
     return promise as Promise<Res>
   }
 
-  static createFrom = <S extends Schema>(schema: S) =>
+  static createFrom = <S extends Schema>(schema: S, axiosInstance?: AxiosInstance) =>
     (Object.keys(schema) as (keyof S)[]).reduce((api, key) => {
       api[key] = ((data?: S[typeof key]['request'] | null, options?: Options) =>
-        Requests.request(schema[key], data ?? undefined, options)) as Api<S>[typeof key]
+        Requests.request(schema[key], data ?? undefined, options, axiosInstance)) as Api<S>[typeof key]
       return api
     }, {} as Api<S>)
 }

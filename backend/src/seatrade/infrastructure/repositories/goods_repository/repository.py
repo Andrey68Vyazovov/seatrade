@@ -12,7 +12,7 @@ class PostgresGoodsRepository(BaseRepository, GoodsRepository):
     async def list_all(self) -> list[Good]:
         async with self._get_session() as session:
             result = await session.execute(
-                select(GoodModel).order_by(GoodModel.sort_order, GoodModel.created_at)
+                select(GoodModel).order_by(GoodModel.name)
             )
             return [self._to_domain(row) for row in result.scalars().all()]
 
@@ -21,7 +21,7 @@ class PostgresGoodsRepository(BaseRepository, GoodsRepository):
             result = await session.execute(
                 select(GoodModel)
                 .where(GoodModel.is_active == True)  # noqa: E712
-                .order_by(GoodModel.sort_order, GoodModel.created_at)
+                .order_by(GoodModel.name)
             )
             return [self._to_domain(row) for row in result.scalars().all()]
 
@@ -40,7 +40,6 @@ class PostgresGoodsRepository(BaseRepository, GoodsRepository):
                 min_price=good.min_price,
                 max_price=good.max_price,
                 is_active=good.is_active,
-                sort_order=good.sort_order,
                 created_at=good.created_at,
             )
             session.add(row)
@@ -57,7 +56,6 @@ class PostgresGoodsRepository(BaseRepository, GoodsRepository):
             row.min_price = good.min_price
             row.max_price = good.max_price
             row.is_active = good.is_active
-            row.sort_order = good.sort_order
             await session.commit()
             await session.refresh(row)
             return self._to_domain(row)
@@ -78,6 +76,5 @@ class PostgresGoodsRepository(BaseRepository, GoodsRepository):
             min_price=row.min_price,
             max_price=row.max_price,
             is_active=row.is_active,
-            sort_order=row.sort_order,
             created_at=row.created_at,
         )

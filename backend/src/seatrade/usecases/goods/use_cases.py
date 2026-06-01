@@ -34,10 +34,10 @@ class CreateGoodUseCase:
     def __init__(self, repo: GoodsRepository) -> None:
         self._repo = repo
 
-    async def execute(self, name: str, icon: str, min_price: int, max_price: int, sort_order: int = 0) -> Good:
+    async def execute(self, name: str, icon: str, min_price: int, max_price: int) -> Good:
         if max_price < min_price:
             raise ValueError("max_price must be >= min_price")
-        good = Good(name=name, icon=icon, min_price=min_price, max_price=max_price, sort_order=sort_order)
+        good = Good(name=name, icon=icon, min_price=min_price, max_price=max_price)
         return await self._repo.create(good)
 
 
@@ -53,7 +53,6 @@ class UpdateGoodUseCase:
         min_price: int | None = None,
         max_price: int | None = None,
         is_active: bool | None = None,
-        sort_order: int | None = None,
     ) -> Good:
         good = await self._repo.get_by_id(good_id)
         if not good:
@@ -69,8 +68,6 @@ class UpdateGoodUseCase:
             good.max_price = max_price
         if is_active is not None:
             good.is_active = is_active
-        if sort_order is not None:
-            good.sort_order = sort_order
 
         if good.max_price < good.min_price:
             raise ValueError("max_price must be >= min_price")

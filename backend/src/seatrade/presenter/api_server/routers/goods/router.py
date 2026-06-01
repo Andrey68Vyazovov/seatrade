@@ -13,7 +13,6 @@ class GoodResponse(BaseModel):
     icon: str
     min_price: int
     max_price: int
-    sort_order: int
 
     @classmethod
     def from_domain(cls, good) -> "GoodResponse":
@@ -23,7 +22,6 @@ class GoodResponse(BaseModel):
             icon=good.icon,
             min_price=good.min_price,
             max_price=good.max_price,
-            sort_order=good.sort_order,
         )
 
 

@@ -20,5 +20,4 @@ class GoodModel(Base):
     min_price: Mapped[IntegerColumn] = mapped_column(nullable=False)
     max_price: Mapped[IntegerColumn] = mapped_column(nullable=False)
     is_active: Mapped[BoolColumn] = mapped_column(nullable=False, default=True)
-    sort_order: Mapped[IntegerColumn] = mapped_column(nullable=False, default=0)
     created_at: Mapped[TimestampWTColumn] = mapped_column(nullable=False, server_default=func.now())

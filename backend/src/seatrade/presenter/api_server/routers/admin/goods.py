@@ -48,7 +48,6 @@ class GoodResponse(BaseModel):
     min_price: int
     max_price: int
     is_active: bool
-    sort_order: int
     created_at: str
 
     @classmethod
@@ -60,7 +59,6 @@ class GoodResponse(BaseModel):
             min_price=good.min_price,
             max_price=good.max_price,
             is_active=good.is_active,
-            sort_order=good.sort_order,
             created_at=good.created_at.isoformat(),
         )
 
@@ -70,7 +68,6 @@ class CreateGoodRequest(BaseModel):
     icon: str = Field(min_length=1, max_length=50)
     min_price: int = Field(gt=0)
     max_price: int = Field(gt=0)
-    sort_order: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def prices_valid(self):
@@ -85,7 +82,6 @@ class UpdateGoodRequest(BaseModel):
     min_price: int | None = Field(default=None, gt=0)
     max_price: int | None = Field(default=None, gt=0)
     is_active: bool | None = None
-    sort_order: int | None = Field(default=None, ge=0)
 
 
 @goods_admin_router.get("/icons")
@@ -107,7 +103,6 @@ async def create_good(body: CreateGoodRequest):
             icon=body.icon,
             min_price=body.min_price,
             max_price=body.max_price,
-            sort_order=body.sort_order,
         )
         return GoodResponse.from_domain(good)
     except ValueError as e:
@@ -124,7 +119,6 @@ async def update_good(good_id: UUID, body: UpdateGoodRequest):
             min_price=body.min_price,
             max_price=body.max_price,
             is_active=body.is_active,
-            sort_order=body.sort_order,
         )
         return GoodResponse.from_domain(good)
     except ValueError as e:
