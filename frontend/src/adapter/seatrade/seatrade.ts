@@ -8,6 +8,7 @@ import { AuthService } from './auth'
 import { UserService } from './user'
 import { GameService } from './game'
 import { ToastService } from './toast'
+import { AdminService } from './admin'
 
 import type { ITokens, IUser } from '../types'
 
@@ -15,10 +16,11 @@ class Seatrade implements IAdapter {
   public setup = setup
 
   private services: {
-    auth: AuthService
-    user: UserService
+    auth:  AuthService
+    user:  UserService
     toast: ToastService
-    game: GameService
+    game:  GameService
+    admin: AdminService
   }
 
   private initialized = false
@@ -26,10 +28,11 @@ class Seatrade implements IAdapter {
   constructor() {
     const toast = new ToastService()
     this.services = {
-      auth: new AuthService(),
-      user: new UserService(),
+      auth:  new AuthService(),
+      user:  new UserService(),
       toast,
-      game: new GameService(toast),
+      game:  new GameService(toast),
+      admin: new AdminService(),
     }
   }
 
@@ -90,6 +93,12 @@ class Seatrade implements IAdapter {
     mitt.on('game.trade.buy',      async (goodId) => { this.services.game.tradeBuy(goodId) })
     mitt.on('game.trade.sell',     async (goodId) => { this.services.game.tradeSell(goodId) })
     mitt.on('game.pirate.resolve', async (choice) => { await this.services.game.resolvePirateEvent(choice) })
+
+    mitt.on('admin.goods.list',   this.services.admin.list)
+    mitt.on('admin.goods.icons',  this.services.admin.icons)
+    mitt.on('admin.goods.create', this.services.admin.create)
+    mitt.on('admin.goods.update', this.services.admin.update)
+    mitt.on('admin.goods.delete', this.services.admin.delete)
   }
 }
 

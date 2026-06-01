@@ -6,6 +6,10 @@ import type {
   IUser,
   UpdatePasswordInput,
   PirateEventChoice,
+  IGoodItem,
+  IGoodPayload,
+  IGoodPatch,
+  IIconOption,
 } from './types'
 
 export type Events = {
@@ -27,6 +31,12 @@ export type Events = {
   'game.trade.buy':      (goodId: string) => Promise<void>
   'game.trade.sell':     (goodId: string) => Promise<void>
   'game.pirate.resolve': (choice: PirateEventChoice) => Promise<void>
+
+  'admin.goods.list':   () => Promise<IGoodItem[]>
+  'admin.goods.icons':  () => Promise<IIconOption[]>
+  'admin.goods.create': (data: IGoodPayload) => Promise<IGoodItem>
+  'admin.goods.update': (data: { id: string } & IGoodPatch) => Promise<IGoodItem>
+  'admin.goods.delete': (id: string) => Promise<void>
 }
 
 const mitt = new Mitt<Events>()

@@ -1,19 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { observer } from 'mobx-react-lite'
 import { Pencil, Trash2 } from 'lucide-react'
 
-import type { IGoodItem, IGoodPayload } from '@/adapter/types'
 import { G, btn, btnPrimary, panel } from '@/application/modules/game/theme'
+import { goodsStore } from './store'
+import type { UIGoodFormValues, UIGoodRow } from './view'
 
-import {
-  useGoodsQuery,
-  useIconsQuery,
-  useCreateGoodMutation,
-  useUpdateGoodMutation,
-  useToggleGoodMutation,
-  useDeleteGoodMutation,
-} from './api'
-
-// ─── Icon Picker ────────────────────────────────────────────────────────────
+// ─── Icon Picker ─────────────────────────────────────────────────────────────
 
 function IconPicker({ value, icons, onChange }: {
   value:    string
@@ -30,14 +23,14 @@ function IconPicker({ value, icons, onChange }: {
           onClick={() => onChange(emoji)}
           style={{
             width: 36, height: 36, fontSize: 18,
-            background:   value === emoji ? 'rgba(255,255,255,0.12)' : G.surface,
-            border:       `1px solid ${value === emoji ? G.gold : G.surfaceLine}`,
-            borderRadius: 4,
-            cursor:       'pointer',
-            display:      'flex',
-            alignItems:   'center',
+            background:     value === emoji ? 'rgba(255,255,255,0.12)' : G.surface,
+            border:         `1px solid ${value === emoji ? G.gold : G.surfaceLine}`,
+            borderRadius:   4,
+            cursor:         'pointer',
+            display:        'flex',
+            alignItems:     'center',
             justifyContent: 'center',
-            transition:   'all .1s',
+            transition:     'all .1s',
           }}
         >
           {emoji}
@@ -47,29 +40,19 @@ function IconPicker({ value, icons, onChange }: {
   )
 }
 
-// ─── Good Form ───────────────────────────────────────────────────────────────
-
-type FormValues = { name: string; icon: string; min_price: string; max_price: string }
-
-const emptyForm  = (): FormValues => ({ name: '', icon: '', min_price: '', max_price: '' })
-const fromGood   = (g: IGoodItem): FormValues => ({
-  name:      g.name,
-  icon:      g.icon,
-  min_price: String(g.min_price),
-  max_price: String(g.max_price),
-})
+// ─── Good Form ────────────────────────────────────────────────────────────────
 
 const inputStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.05)',
-  border:     `1px solid ${G.panelLine}`,
+  background:   'rgba(255,255,255,0.05)',
+  border:       `1px solid ${G.panelLine}`,
   borderRadius: 3,
-  color:      G.ink,
-  fontFamily: 'inherit',
-  fontSize:   13,
-  padding:    '8px 10px',
-  outline:    'none',
-  width:      '100%',
-  boxSizing:  'border-box',
+  color:        G.ink,
+  fontFamily:   'inherit',
+  fontSize:     13,
+  padding:      '8px 10px',
+  outline:      'none',
+  width:        '100%',
+  boxSizing:    'border-box',
 }
 
 const labelStyle: React.CSSProperties = {
@@ -81,69 +64,65 @@ const labelStyle: React.CSSProperties = {
   marginBottom:  5,
 }
 
-function GoodForm({ initial, onSave, error }: {
-  initial: IGoodItem | null
-  onSave:  (data: IGoodPayload) => void
+function GoodForm({ title, initial, icons, onSave, error }: {
+  title:   string
+  initial: UIGoodFormValues
+  icons:   { emoji: string; label: string }[]
+  onSave:  (values: UIGoodFormValues) => void
   error:   string | null
 }) {
-  const [values, setValues] = useState<FormValues>(initial ? fromGood(initial) : emptyForm)
-  const { data: icons = [] } = useIconsQuery()
-
-  const set = (field: keyof FormValues) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const [values, setValues] = useState<UIGoodFormValues>(initial)
+  const set = (field: keyof UIGoodFormValues) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues(v => ({ ...v, [field]: e.target.value }))
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const min = parseInt(values.min_price)
-    const max = parseInt(values.max_price)
+    const min = parseInt(values.minPrice)
+    const max = parseInt(values.maxPrice)
     if (!values.name.trim() || !values.icon) return
     if (isNaN(min) || min <= 0 || isNaN(max) || max < min) return
-    onSave({ name: values.name.trim(), icon: values.icon, min_price: min, max_price: max })
+    onSave(values)
   }
 
   return (
     <form id="good-form" onSubmit={handleSubmit} style={{ ...panel, marginBottom: 2, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <p style={{ margin: 0, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: G.gold }}>
-        {initial ? 'Редактировать товар' : 'Новый товар'}
+        {title}
       </p>
-
       <div>
         <label style={labelStyle}>Название</label>
         <input style={inputStyle} value={values.name} onChange={set('name')} autoFocus />
       </div>
-
       <div>
         <label style={labelStyle}>
           Иконка {values.icon && <span style={{ marginLeft: 6, fontSize: 18 }}>{values.icon}</span>}
         </label>
         <IconPicker value={values.icon} icons={icons} onChange={emoji => setValues(v => ({ ...v, icon: emoji }))} />
       </div>
-
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <div>
           <label style={labelStyle}>Мин. цена</label>
-          <input style={inputStyle} type="number" min={1} value={values.min_price} onChange={set('min_price')} />
+          <input style={inputStyle} type="number" min={1} value={values.minPrice} onChange={set('minPrice')} />
         </div>
         <div>
           <label style={labelStyle}>Макс. цена</label>
-          <input style={inputStyle} type="number" min={1} value={values.max_price} onChange={set('max_price')} />
+          <input style={inputStyle} type="number" min={1} value={values.maxPrice} onChange={set('maxPrice')} />
         </div>
       </div>
-
       {error && <p style={{ margin: 0, fontSize: 11, color: G.danger }}>{error}</p>}
     </form>
   )
 }
 
-// ─── Goods Table ─────────────────────────────────────────────────────────────
+// ─── Goods Table ──────────────────────────────────────────────────────────────
 
 function GoodsTable({ goods, onEdit, onToggle, onDelete }: {
-  goods:    IGoodItem[]
-  onEdit:   (g: IGoodItem) => void
-  onToggle: (g: IGoodItem) => void
-  onDelete: (g: IGoodItem) => void
+  goods:    UIGoodRow[]
+  onEdit:   (id: string) => void
+  onToggle: (id: string) => void
+  onDelete: (id: string) => void
 }) {
-  const col = (flex: number): React.CSSProperties => ({ flex, padding: '10px 12px', fontSize: 12, color: G.ink, minWidth: 0 })
+  const col  = (flex: number): React.CSSProperties => ({ flex, padding: '10px 12px', fontSize: 12, color: G.ink, minWidth: 0 })
   const head = (flex: number): React.CSSProperties => ({ flex, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: G.inkDim, padding: '8px 12px', minWidth: 0 })
 
   if (goods.length === 0) {
@@ -159,38 +138,37 @@ function GoodsTable({ goods, onEdit, onToggle, onDelete }: {
         <div style={head(1.5)}>Статус</div>
         <div style={head(1)}>Действия</div>
       </div>
-
       {goods.map((g, i) => (
         <div
           key={g.id}
           style={{
             display: 'flex', alignItems: 'center',
             borderBottom: `1px solid ${i < goods.length - 1 ? G.panelLine : 'transparent'}`,
-            opacity: g.is_active ? 1 : 0.5,
+            opacity:    g.isActive ? 1 : 0.5,
             transition: 'opacity .15s',
           }}
         >
           <div style={{ ...col(0.5), fontSize: 22 }}>{g.icon}</div>
           <div style={col(2)}>{g.name}</div>
-          <div style={{ ...col(1.5), color: G.inkDim }}>{g.min_price} – {g.max_price}</div>
+          <div style={{ ...col(1.5), color: G.inkDim }}>{g.priceRange}</div>
           <div style={col(1.5)}>
             <button
-              onClick={() => onToggle(g)}
+              onClick={() => onToggle(g.id)}
               style={{
-                background: 'transparent',
-                border: `1px solid ${g.is_active ? G.ok : G.panelLine}`,
-                borderRadius: 3,
-                color: g.is_active ? G.ok : G.inkDim,
+                background:    'transparent',
+                border:        `1px solid ${g.isActive ? G.ok : G.panelLine}`,
+                borderRadius:  3,
+                color:         g.isActive ? G.ok : G.inkDim,
                 fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase',
                 padding: '3px 8px', cursor: 'pointer',
               }}
             >
-              {g.is_active ? 'Активен' : 'Скрыт'}
+              {g.isActive ? 'Активен' : 'Скрыт'}
             </button>
           </div>
           <div style={{ ...col(1), display: 'flex', gap: 4 }}>
-            <button onClick={() => onEdit(g)}   style={{ ...btn, padding: '5px 7px', border: 'none', lineHeight: 0 }} title="Редактировать"><Pencil size={13} /></button>
-            <button onClick={() => onDelete(g)} style={{ ...btn, padding: '5px 7px', border: 'none', color: G.danger, lineHeight: 0 }} title="Удалить"><Trash2 size={13} /></button>
+            <button onClick={() => onEdit(g.id)}   style={{ ...btn, padding: '5px 7px', border: 'none', lineHeight: 0 }} title="Редактировать"><Pencil size={13} /></button>
+            <button onClick={() => onDelete(g.id)} style={{ ...btn, padding: '5px 7px', border: 'none', color: G.danger, lineHeight: 0 }} title="Удалить"><Trash2 size={13} /></button>
           </div>
         </div>
       ))}
@@ -200,72 +178,60 @@ function GoodsTable({ goods, onEdit, onToggle, onDelete }: {
 
 // ─── Goods Tab ────────────────────────────────────────────────────────────────
 
-type Mode = 'list' | 'create' | 'edit'
+const GoodsTab = observer(() => {
+  useEffect(() => { goodsStore.init() }, [])
 
-function GoodsTab() {
-  const [mode, setMode]              = useState<Mode>('list')
-  const [editing, setEditing]        = useState<IGoodItem | null>(null)
-  const [mutationError, setMutError] = useState<string | null>(null)
-
-  const setError = (msg: string) => setMutError(msg)
-
-  const { data: goods = [], isLoading, isError, error } = useGoodsQuery()
-
-  const createMutation = useCreateGoodMutation(setError)
-  const updateMutation = useUpdateGoodMutation(setError)
-  const toggleMutation = useToggleGoodMutation()
-  const deleteMutation = useDeleteGoodMutation()
-
-  const openCreate = () => { setEditing(null); setMutError(null); setMode('create') }
-  const openEdit   = (g: IGoodItem) => { setEditing(g); setMutError(null); setMode('edit') }
-  const closeForm  = () => { setMode('list'); setMutError(null) }
-
-  const handleSave = (data: IGoodPayload) => {
-    const onSuccess = () => { setMode('list'); setMutError(null) }
-    if (mode === 'create') createMutation.mutate(data, { onSuccess })
-    if (mode === 'edit' && editing) updateMutation.mutate({ id: editing.id, data }, { onSuccess })
-  }
-
-  const handleToggle = (g: IGoodItem) => toggleMutation.mutate({ id: g.id, is_active: !g.is_active })
-
-  const handleDelete = (g: IGoodItem) => {
-    if (!window.confirm(`Удалить «${g.name}»?`)) return
-    deleteMutation.mutate(g.id)
-  }
-
-  const isPending = createMutation.isPending || updateMutation.isPending
+  const {
+    loading, goods, icons, mode, formTitle, formValues, error,
+    onOpenCreate, onOpenEdit, onClose, onSave, onToggle, onDelete,
+  } = goodsStore.view
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <span style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: G.inkDim }}>
-          {isLoading ? '...' : `${goods.length} товаров`}
+          {loading ? '...' : `${goods.length} товаров`}
         </span>
         {mode === 'list' ? (
-          <button style={{ ...btnPrimary, padding: '7px 16px', fontSize: 11 }} onClick={openCreate}>
+          <button style={{ ...btnPrimary, padding: '7px 16px', fontSize: 11 }} onClick={onOpenCreate}>
             + Добавить
           </button>
         ) : (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button form="good-form" type="submit" style={{ ...btnPrimary, padding: '7px 16px', fontSize: 11 }} disabled={isPending}>
-              {isPending ? '...' : 'Сохранить'}
+            <button form="good-form" type="submit" style={{ ...btnPrimary, padding: '7px 16px', fontSize: 11 }}>
+              Сохранить
             </button>
-            <button type="button" style={{ ...btn, padding: '7px 16px', fontSize: 11 }} onClick={closeForm}>
+            <button type="button" style={{ ...btn, padding: '7px 16px', fontSize: 11 }} onClick={onClose}>
               Отмена
             </button>
           </div>
         )}
       </div>
 
-      {mode !== 'list' && <GoodForm initial={editing} onSave={handleSave} error={mutationError} />}
+      {mode !== 'list' && (
+        <GoodForm
+          key={mode}
+          title={formTitle}
+          initial={formValues}
+          icons={icons}
+          onSave={onSave}
+          error={error}
+        />
+      )}
 
       <div style={{ ...panel, padding: 0, overflow: 'hidden' }}>
-        {isLoading && <div style={{ padding: 24, textAlign: 'center', color: G.inkDim, fontSize: 12 }}>Загрузка...</div>}
-        {isError   && <div style={{ padding: 16, color: G.danger, fontSize: 12 }}>Ошибка: {String(error)}</div>}
-        {!isLoading && !isError && <GoodsTable goods={goods} onEdit={openEdit} onToggle={handleToggle} onDelete={handleDelete} />}
+        {loading && <div style={{ padding: 24, textAlign: 'center', color: G.inkDim, fontSize: 12 }}>Загрузка...</div>}
+        {!loading && (
+          <GoodsTable
+            goods={goods}
+            onEdit={onOpenEdit}
+            onToggle={onToggle}
+            onDelete={onDelete}
+          />
+        )}
       </div>
     </div>
   )
-}
+})
 
 export { GoodsTab }
