@@ -144,17 +144,19 @@ class AuthService {
 
 ### Токен авторизации
 
-Токен хранится в `localStorage`. В `setup.ts` после создания `Client` навешивается interceptor, который динамически читает токен из localStorage на каждый запрос:
+Один токен на сессию. `tokenStorage` (`adapter/seatrade/token-storage.ts`) управляет тремя ключами в localStorage: `token`, `role`, `username`. Живёт в слое `adapter` — может импортироваться и адаптером, и application.
+
+В `setup.ts` interceptor читает токен динамически при каждом запросе:
 
 ```ts
 instance.interceptors.request.use((request) => {
-  const token = getAccessToken()
+  const token = tokenStorage.get()
   if (token) request.headers['Authorization'] = `Bearer ${token}`
   return request
 })
 ```
 
-Это значит токен не нужно передавать при инициализации — он подхватывается автоматически после логина.
+После логина роль (`user` | `admin`) сохраняется в `tokenStorage.set(token, role, username?)`. Guards в роутере проверяют `tokenStorage.getRole()`.
 
 ### Состояние адаптера
 
@@ -187,66 +189,69 @@ UI и логика представления. Состоит из `core` (ин�
 
 Использует MobX `flow` для генераторных async-методов. Счётчик `generation` защищает от race condition при React StrictMode double-invoke.
 
-**`config/tokens.ts`** — утилиты для работы с localStorage: `getAccessToken()`, `setTokens()`, `clearTokens()`, `getUsername()`.
-
-**`config/instance.ts`** — отдельный axios instance с auth interceptor, используется для прямых вызовов вне системы `Requests` (если понадобится в будущем).
-
-**`routes.tsx`** — React Router с guard'ом `RequireAuth`, проверяющим наличие токена в localStorage.
+**`routes.tsx`** — React Router с guard'ами `RequireAuth` и `RequireAdmin`, проверяющими `tokenStorage.getRole()`.
 
 ### `application/modules`
 
-Функциональные модули — каждый содержит UI-компоненты, хуки и API-вызовы через mitt.
+Функциональные модули. Каждый модуль с CRUD-данными строится по единому паттерну:
 
-**`modules/auth`** — форма логина/регистрации. Мутации вызывают `mitt.emit('auth.login', ...)` и сохраняют токен в localStorage через `setTokens`:
-
-```ts
-export const useLoginMutation = () => useMutation({
-  mutationFn: (input) => mitt.emit('auth.login', input),
-  onSuccess: (tokens, input) => setTokens(tokens, input.username),
-})
+```
+events.ts         ← типизированный контракт события
+    ↓
+adapter/service   ← обрабатывает событие, вызывает API
+    ↓
+application/store ← MobX (makeAutoObservable), вызывает mitt.emit, хранит данные
+    ↓
+application/view  ← чистая функция: доменные типы → UI-типы
+    ↓
+application/ui    ← observer-компонент, читает store.view
 ```
 
-**`modules/game`** — игровой модуль. UI-компоненты читают состояние напрямую из `adapter.game` (MobX observable). Действия уходят через `mitt.emit`:
+**`modules/auth`** — форма логина/регистрации. Мутации через React Query вызывают `mitt.emit('auth.login', ...)` и сохраняют результат через `tokenStorage.set(token, role, username?)`.
 
-```ts
-// где-то в UI
-mitt.emit('game.trade.buy', goodId)
-mitt.emit('game.undock')
-```
+**`modules/game`** — игровой модуль. UI-компоненты читают состояние напрямую из `adapter.game` (MobX observable). Действия уходят через `mitt.emit`. Игровой цикл вызывает `adapter.game.tick(dt, keys)` напрямую — горячий путь (60fps), шина событий здесь избыточна.
 
-Игровой цикл (`use-game-loop.ts`) вызывает `adapter.game.tick(dt, keys)` напрямую — это горячий путь (60fps), шина событий здесь избыточна.
+**`modules/admin`** — панель управления. Полный пример паттерна выше: `GoodsAdminStore` (store.ts) + `view()` (view.ts) + `GoodsTab` (observer-компонент). Компонент не знает о доменных типах (`IGoodItem`, `min_price`) — работает только с UI-типами (`UIGoodRow`, `priceRange`).
 
 ---
 
 ## Поток данных: от UI до бэкенда
 
+### Игровое действие (прямое)
+
 ```
 UI component
   │ mitt.emit('game.trade.buy', 'silk')
   ▼
-Mitt (events.ts)
-  │ вызывает зарегистрированный handler
-  ▼
-Seatrade.subscribe → GameService.tradeBuy('silk')
+Mitt → Seatrade.subscribe → GameService.tradeBuy('silk')
   │ обновляет MobX state оптимистично
   │ накапливает delta в BalanceSync
   ▼
-(при undock) mitt.emit('game.undock')
-  │
-  ▼
-GameService.undock() → BalanceSync.flushDock()
+(при undock) GameService.undock() → BalanceSync.flushDock()
   │ requests(gameSchema).sync({ delta })
   ▼
-Requests.request(config)
-  │ axios instance (с Bearer token из localStorage)
-  ▼
-POST /api/game/sync  { delta: -120 }
-  │
-  ▼
-бэкенд возвращает { gold: 80, game_over: false }
+POST /api/game/sync → { gold, game_over }
   │ runInAction(() => applyServerBalance(result))
   ▼
 MobX обновляет player.gold → UI перерисовывается
+```
+
+### CRUD-модуль (через store + view)
+
+```
+observer-компонент читает store.view
+  │ onDelete(id)  → store.delete(id)
+  ▼
+GoodsAdminStore.delete(id)
+  │ await mitt.emit('admin.goods.delete', id)
+  ▼
+Mitt → AdminService.delete(id)
+  │ goodsApi.deleteGood({ id })
+  ▼
+DELETE /api/admin/goods/{id}
+  │ runInAction → store.goods фильтруется
+  ▼
+store.view пересчитывается → компонент перерисовывается
 ```
 
 ---

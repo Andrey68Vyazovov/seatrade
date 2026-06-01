@@ -226,140 +226,169 @@ export type VesselFilters = { page: number; page_size: number }
 
 ---
 
-## 3. React Query — запросы и мутации
+## 3. Модуль с данными — MobX Store + View + Event Bus
 
-Все хуки живут в `src/application/modules/<module>/api/`.
+Основной паттерн для любого модуля с CRUD или серверными данными. Состоит из трёх файлов в `application/modules/<domain>/`.
 
-### queries.ts
+### store.ts — MobX store
 
-```ts
-// src/application/modules/vessels/api/queries.ts
-import { useQuery } from '@tanstack/react-query'
-import { mitt } from '@/adapter/events'
-import type { VesselFilters } from '@/adapter/types'
-
-export const vesselsQueryKey = (filters: VesselFilters) => ['vessels', filters]
-
-export const useVesselsQuery = (filters: VesselFilters) =>
-  useQuery({
-    queryKey: vesselsQueryKey(filters),
-    queryFn: () => mitt.emit('vessels.read', filters),
-  })
-```
-
-### mutations.ts
-
-```ts
-// src/application/modules/vessels/api/mutations.ts
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { mitt } from '@/adapter/events'
-import { vesselsQueryKey } from './queries'
-
-export const useCreateVesselMutation = () => {
-  const qc = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { name: string; imo: string }) =>
-      mitt.emit('vessels.create', input),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['vessels'] })
-    },
-  })
-}
-```
-
-### Использование в компоненте
-
-```tsx
-const { data, isLoading } = useVesselsQuery({ page: 1, page_size: 20 })
-const { mutate: createVessel, isPending } = useCreateVesselMutation()
-```
-
----
-
-## 4. Сторы (MobX-Keystone)
-
-Сторы используются для локального состояния модулей, которое нужно реактивно наблюдать в нескольких компонентах.
-
-### Простой стор модуля
+Хранит доменные данные и UI-состояние. Все операции с сервером — через `mitt.emit`.
 
 ```ts
 // src/application/modules/vessels/store.ts
-import { computed } from 'mobx'
-import { Model, model, modelAction, prop } from 'mobx-keystone'
+import { makeAutoObservable, runInAction } from 'mobx'
+import { mitt } from '@/adapter/events'
+import type { IVessel } from '@/adapter/types'
+import { view } from './view'
 
-@model('VesselsStore')
-class VesselsStore extends Model({
-  selectedId: prop<string | null>(null),
-  searchQuery: prop(''),
-}) {
-  @computed
-  get hasSelection() {
-    return this.selectedId !== null
+class VesselsStore {
+  vessels: IVessel[] = []
+  loading = false
+  error: string | null = null
+
+  constructor() { makeAutoObservable(this) }
+
+  get view() {
+    return view(this.vessels, this.loading, this.error, {
+      onDelete: this.delete,
+    })
   }
 
-  @modelAction
-  select(id: string | null) {
-    this.selectedId = id
+  init = async () => {
+    runInAction(() => { this.loading = true })
+    try {
+      const vessels = await mitt.emit('vessels.list')
+      runInAction(() => { this.vessels = vessels })
+    } finally {
+      runInAction(() => { this.loading = false })
+    }
   }
 
-  @modelAction
-  setSearch(query: string) {
-    this.searchQuery = query
+  delete = async (id: string) => {
+    await mitt.emit('vessels.delete', id)
+    runInAction(() => { this.vessels = this.vessels.filter(v => v.id !== id) })
   }
 }
 
-const store = new VesselsStore({})
-
-export { VesselsStore }
-export default store
+export const vesselsStore = new VesselsStore()
 ```
 
-### Подключение к React (observer)
+### view.ts — трансформация домен → UI
 
-```tsx
-import { observer } from 'mobx-react-lite'
-import store from './store'
-
-const VesselsList = observer(() => {
-  return (
-    <div>
-      <input
-        value={store.searchQuery}
-        onChange={(e) => store.setSearch(e.target.value)}
-      />
-      {store.hasSelection && <span>Выбрано: {store.selectedId}</span>}
-    </div>
-  )
-})
-```
-
-### Base-модель (для сложных моделей с lifecycle)
-
-`Base` из `@/library/models/base/base.ts` даёт `mount/unmount`, `init()`, подписки. Используй когда модель сама загружает данные при монтировании.
+Чистая функция: компонент никогда не видит доменные типы напрямую.
 
 ```ts
-import { model, modelFlow, _async, _await } from 'mobx-keystone'
-import { Base } from '@/library/models'
+// src/application/modules/vessels/view.ts
+import type { IVessel } from '@/adapter/types'
 
-type Params = { vesselId: string }
+export type UIVesselRow = {
+  id:   string
+  name: string
+  imo:  string
+}
 
-@model('VesselDetailStore')
-class VesselDetailStore extends Base<Params>() {
-  override init = _async(function* (this: VesselDetailStore) {
-    // вызывается автоматически при mount()
-    // const data = yield* _await(fetchVessel(this.params.vesselId))
-  })
+export type VesselsView = {
+  loading:  boolean
+  vessels:  UIVesselRow[]
+  error:    string | null
+  onDelete: (id: string) => Promise<void>
+}
+
+export function view(
+  vessels: IVessel[],
+  loading: boolean,
+  error:   string | null,
+  actions: { onDelete: (id: string) => Promise<void> }
+): VesselsView {
+  return {
+    loading,
+    error,
+    vessels: vessels.map(v => ({ id: v.id, name: v.name, imo: v.imo_number })),
+    ...actions,
+  }
 }
 ```
 
+### Компонент — observer
+
 ```tsx
-// В компоненте:
-useEffect(() => {
-  vesselStore.mount({ vesselId: id })
-  return () => vesselStore.unmount()
-}, [id])
+// src/application/modules/vessels/vessels.tsx
+import { useEffect } from 'react'
+import { observer } from 'mobx-react-lite'
+import { vesselsStore } from './store'
+
+const VesselsList = observer(() => {
+  useEffect(() => { vesselsStore.init() }, [])
+
+  const { loading, vessels, error, onDelete } = vesselsStore.view
+
+  if (loading) return <div>Загрузка...</div>
+  if (error)   return <div>{error}</div>
+
+  return (
+    <ul>
+      {vessels.map(v => (
+        <li key={v.id}>
+          {v.name} — {v.imo}
+          <button onClick={() => onDelete(v.id)}>Удалить</button>
+        </li>
+      ))}
+    </ul>
+  )
+})
+
+export { VesselsList }
 ```
+
+> React Query (`useQuery` / `useMutation`) допустим только для **fire-and-forget** случаев без локального стейта (например, мутации при логине). Для модулей с данными — только MobX store.
+
+---
+
+## 4. Сторы (MobX)
+
+Используем `makeAutoObservable` — не mobx-keystone. Стор — обычный класс, экспортируется как синглтон.
+
+### Паттерн стора
+
+```ts
+import { makeAutoObservable, runInAction } from 'mobx'
+
+class SomeStore {
+  // данные
+  items: IItem[] = []
+  // UI-состояние
+  loading = false
+  error: string | null = null
+
+  constructor() { makeAutoObservable(this) }
+
+  // computed view — единственный способ для компонента читать стор
+  get view() {
+    return view(this.items, this.loading, this.error, {
+      onAction: this.doAction,
+    })
+  }
+
+  // мутации через mitt.emit — никаких прямых API-вызовов из стора
+  doAction = async (id: string) => {
+    try {
+      const result = await mitt.emit('domain.action', id)
+      runInAction(() => { /* обновить this.items */ })
+    } catch (e: unknown) {
+      runInAction(() => { this.error = extractErrorMessage(e) })
+    }
+  }
+}
+
+export const someStore = new SomeStore()
+```
+
+### Правила
+
+- Стор **не импортирует** сервисы адаптера напрямую — только `mitt.emit`
+- Все мутации состояния внутри `runInAction()`
+- Вычисленные данные для UI — только через `get view()`
+- Стор — singleton на уровне модуля (`export const store = new Store()`)
 
 ---
 
@@ -496,18 +525,26 @@ const sidebar = [
 
 ```
 src/application/modules/vessels/
-├── vessels.tsx          # корневой компонент страницы (lazy entry)
-├── store.ts             # MobX-стор модуля (если нужен локальный стейт)
-├── api/
-│   ├── queries.ts       # useQuery хуки
-│   ├── mutations.ts     # useMutation хуки
-│   └── index.ts
+├── vessels.tsx      # корневой observer-компонент (lazy entry)
+├── store.ts         # MobX store — данные + UI-стейт + mitt.emit
+├── view.ts          # чистая функция домен → UI типы
 ├── ui/
-│   ├── vessels-table.tsx    # компоненты с бизнес-логикой
+│   ├── vessels-table.tsx    # stateless компоненты (принимают UI-типы из view)
 │   ├── vessel-form.tsx
 │   └── index.ts
-└── index.ts             # публичный экспорт модуля
+└── index.ts         # публичный экспорт модуля
 ```
+
+Со стороны адаптера:
+
+```
+src/adapter/seatrade/<domain>/
+├── schema.ts        # описание эндпоинтов
+├── service.ts       # обрабатывает события, вызывает API
+└── index.ts
+```
+
+Связующее звено — `events.ts` (контракт) и `seatrade.ts` (регистрация mitt.on).
 
 ---
 
@@ -554,13 +591,14 @@ yarn generate-api
 | Что | Куда |
 |-----|------|
 | Новый эндпоинт | `adapter/seatrade/<domain>/schema.ts` |
+| Сервис (обработчик событий) | `adapter/seatrade/<domain>/service.ts` |
+| Событие шины | `adapter/events.ts` + регистрация в `seatrade/seatrade.ts` |
 | Маппинг DTO→domain | `adapter/seatrade/<domain>/mapper.ts` |
-| Сервис с состоянием | `adapter/seatrade/<domain>/service.ts` |
-| Событие шины | `adapter/events.ts` + `seatrade/seatrade.ts` |
 | Новый тип | `adapter/types/types.ts` |
-| useQuery / useMutation | `application/modules/<domain>/api/` |
-| Локальный стор | `application/modules/<domain>/store.ts` |
-| Страница | `application/screens/<page>.tsx` |
-| Примитивный UI | `library/ui/<component>.tsx` |
-| Хук | `library/hooks/use-<name>.ts` |
+| MobX store модуля | `application/modules/<domain>/store.ts` |
+| View-функция | `application/modules/<domain>/view.ts` |
+| Observer-компонент | `application/modules/<domain>/<name>.tsx` |
+| Stateless UI | `application/modules/<domain>/ui/<name>.tsx` |
+| Примитивный UI без домена | `library/ui/<component>.tsx` |
+| Токен/сессия | `adapter/seatrade/token-storage.ts` |
 | Утилита | `library/utils/` |
