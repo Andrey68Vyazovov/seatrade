@@ -344,51 +344,86 @@ export { VesselsList }
 
 ---
 
-## 4. Сторы (MobX)
+## 4. Сторы (MobX + Base lifecycle)
 
-Используем `makeAutoObservable` — не mobx-keystone. Стор — обычный класс, экспортируется как синглтон.
+Все сторы модулей наследуют `Base` из `@/library/models`. Это даёт:
+- **Идемпотентный `mount()`** — повторный вызов игнорируется
+- **Автоматический сброс** состояния на `unmount()`
+- **Флаги `mounted`/`initialized`** для отображения загрузки
+- **React StrictMode safe** — двойной mount/unmount обрабатывается корректно
 
 ### Паттерн стора
 
 ```ts
 import { makeAutoObservable, runInAction } from 'mobx'
+import { Base } from '@/library/models'
+import { mitt } from '@/adapter/events'
+import { view } from './view'
 
-class SomeStore {
-  // данные
-  items: IItem[] = []
-  // UI-состояние
-  loading = false
-  error: string | null = null
+class VesselsStore extends Base {
+  vessels: IVessel[] = []
+  formError: string | null = null
 
-  constructor() { makeAutoObservable(this) }
+  constructor() {
+    super()
+    makeAutoObservable(this)  // вызывается в leaf-классе, не в Base
+  }
 
-  // computed view — единственный способ для компонента читать стор
   get view() {
-    return view(this.items, this.loading, this.error, {
-      onAction: this.doAction,
+    return view(this.vessels, this.formError, {
+      onDelete: this.delete,
     })
   }
 
-  // мутации через mitt.emit — никаких прямых API-вызовов из стора
-  doAction = async (id: string) => {
+  // Base вызывает init() автоматически при mount()
+  protected async init() {
+    const vessels = await mitt.emit('vessels.list')
+    runInAction(() => { this.vessels = vessels })
+  }
+
+  // Base вызывает resetState() при unmount()
+  protected resetState() {
+    this.vessels  = []
+    this.formError = null
+  }
+
+  delete = async (id: string) => {
     try {
-      const result = await mitt.emit('domain.action', id)
-      runInAction(() => { /* обновить this.items */ })
-    } catch (e: unknown) {
-      runInAction(() => { this.error = extractErrorMessage(e) })
-    }
+      await mitt.emit('vessels.delete', id)
+      runInAction(() => { this.vessels = this.vessels.filter(v => v.id !== id) })
+    } catch { /* silent */ }
   }
 }
 
-export const someStore = new SomeStore()
+export const vesselsStore = new VesselsStore()
+```
+
+### Подключение в компоненте
+
+```tsx
+const VesselsList = observer(() => {
+  useEffect(() => {
+    vesselsStore.mount()
+    return vesselsStore.unmount   // ← cleanup обязателен
+  }, [])
+
+  if (!vesselsStore.mounted)      return null       // ещё не запущен
+  if (!vesselsStore.initialized)  return <Loader /> // загружается
+
+  const { vessels, onDelete } = vesselsStore.view
+  return <ul>{vessels.map(v => ...)}</ul>
+})
 ```
 
 ### Правила
 
-- Стор **не импортирует** сервисы адаптера напрямую — только `mitt.emit`
+- `makeAutoObservable(this)` — только в leaf-классе, не в Base
+- `protected async init()` — загрузка данных, вызывается Base автоматически
+- `protected resetState()` — сброс domain-state, вызывается Base при `unmount()`
+- `Base.error` — ошибка инициализации (сеть упала при загрузке)
+- `formError` / `mutationError` — ошибки мутаций, именуются явно
+- Стор — singleton: `export const store = new Store()`
 - Все мутации состояния внутри `runInAction()`
-- Вычисленные данные для UI — только через `get view()`
-- Стор — singleton на уровне модуля (`export const store = new Store()`)
 
 ---
 

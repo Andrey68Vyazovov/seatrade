@@ -1,116 +1,57 @@
-import {
-  _async,
-  _await,
-  applySnapshot,
-  DataModel,
-  getSnapshot,
-  model,
-  Model,
-  modelAction,
-  modelFlow,
-  prop,
-  type SnapshotInOf
-} from 'mobx-keystone'
+import { runInAction } from 'mobx'
 
-type Subscriptions = Array<() => void>
+/**
+ * Base class for all module stores.
+ * Provides mount/unmount lifecycle with idempotency and state reset.
+ *
+ * Usage:
+ *   class MyStore extends Base {
+ *     items = []
+ *     constructor() { super(); makeAutoObservable(this) }
+ *     protected async init() { ... load data ... }
+ *     protected resetState() { this.items = [] }
+ *   }
+ *
+ *   // In component:
+ *   useEffect(() => { store.mount(); return store.unmount }, [])
+ *   if (!store.mounted)      return null
+ *   if (!store.initialized)  return <Loader />
+ */
+export class Base {
+  mounted     = false
+  initialized = false
+  error: unknown = null
 
-@model('Base')
-export class Base<P extends object = Record<string, never>> extends Model(<P extends object>() => ({
-  params: prop<P>(() => ({}) as P),
-  mounted: prop(false).withSetter(),
-  initialized: prop(false).withSetter(),
-  error: prop<unknown | null>(null).withSetter()
-}))<P> {
-  // @observable
-  // params: P = {} as P;
+  // Override in subclass to load initial data
+  protected async init(): Promise<void> {}
 
-  snapshot: SnapshotInOf<typeof this> | null = null
+  // Override in subclass to reset domain-specific state on unmount
+  protected resetState(): void {}
 
-  sibscribed: boolean = false
-  subscriptions: Subscriptions = []
-
-  subscribe = (): Subscriptions => []
-
-  mount = (params?: P) => {
+  mount = () => {
     if (this.mounted) return
-
-    this.update(params)
-
-    this._subscribe()
-
-    this.setMounted(true)
-
-    this._init()
+    this.mounted = true
+    this.initialized = false
+    this.error = null
+    void this._runInit()
   }
 
-  // нельзя использовать стрелочную функцию
-  @modelFlow
-  _init = _async(function* (this: Base) {
-    this.setInitialized(false)
-
-    try {
-      yield* _await(this.init())
-    } finally {
-      this.setInitialized(true)
-    }
-  })
-
-  @modelFlow
-  init: () => Promise<void> = _async(function* (this: Base) {
-    yield* _await(Promise.resolve())
-  })
-
-  // Обновление параметров
-  @modelAction
-  update = (params?: P) => {
-    if (params) this.params = { ...params }
-  }
-
-  // Размонтирование модели
-  @modelAction
   unmount = () => {
-    this.unsubscribe()
+    this.mounted = false
+    this.initialized = false
+    this.error = null
+    this.resetState()
   }
 
-  @modelAction
-  _subscribe = () => {
-    // if (this.sibscribed) return;
-
-    this.unsubscribe()
-    this.subscriptions = this.subscribe()
-    this.snapshot = getSnapshot(this)
-
-    this.sibscribed = true
-  }
-
-  @modelAction
-  unsubscribe = () => {
-    this.subscriptions.forEach((unsubscribe) => unsubscribe())
-    this.subscriptions = []
-
-    if (this.snapshot) applySnapshot(this, this.snapshot)
-  }
-
-  @modelAction
-  onInit(): void {
-    this._subscribe()
-  }
-}
-
-export const createModel = <P extends object, E extends object>(name: string, params: P, events: E) => {
-  @model(`${name}`)
-  class MyModel extends DataModel({
-    params: prop<P>(() => params),
-    events: prop<E>(() => events)
-  }) {
-    @modelAction
-    setParams(params: P, events: E) {
-      this.params = params
-      this.events = events
+  private _runInit = async () => {
+    try {
+      await this.init()
+    } catch (e: unknown) {
+      runInAction(() => { this.error = e })
+    } finally {
+      runInAction(() => { this.initialized = true })
     }
   }
-
-  return MyModel
 }
 
 export default Base

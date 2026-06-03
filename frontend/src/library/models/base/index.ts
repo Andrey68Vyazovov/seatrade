@@ -1,2 +1,2 @@
-export { createModel } from './base'
+export { Base } from './base'
 export { default } from './base'

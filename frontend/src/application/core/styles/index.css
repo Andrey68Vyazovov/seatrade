@@ -1,6 +1,25 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@theme {
+  --color-ink:          #f4f1ea;
+  --color-ink-dim:      #a9b4be;
+  --color-gold:         oklch(0.78 0.12 85);
+  --color-gold-dim:     oklch(0.62 0.10 85);
+  --color-danger:       oklch(0.65 0.18 25);
+  --color-ok:           oklch(0.72 0.13 145);
+  --color-panel:        rgba(4, 60, 72, 0.82);
+  --color-panel-line:   rgba(0, 255, 255, 0.15);
+  --color-surface:      rgba(255, 255, 255, 0.04);
+  --color-surface-line: rgba(255, 255, 255, 0.10);
+  --color-overlay:      rgba(2, 40, 50, 0.70);
+  --color-sea-top:      #0a7a8a;
+}
+
+.sea-bg {
+  background: radial-gradient(ellipse at 50% 40%, var(--color-sea-top) 0%, #043848 70%);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

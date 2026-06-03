@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import { cn } from "@/library/utils";
+import { Button } from "@/library/ui/button";
 import { routes } from "@/application/core";
 import { tokenStorage } from "@/application/core/token-storage";
-import { G, C, btn } from "@/application/modules/game/theme";
-import { GoodsTab } from "./goods-tab";
+import { GoodsTab } from "./goodsTab";
 
 const TABS = [
   { id: "goods", label: "Товары" },
@@ -23,90 +24,33 @@ function AdminPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: `radial-gradient(ellipse at 50% 40%, ${C.seaTop} 0%, #043848 70%)`,
-      display: 'flex',
-      justifyContent: 'center',
-      overflowY: 'auto',
-    }}>
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 960,
-          padding: "32px 24px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 0,
-          alignSelf: 'flex-start',
-        }}
-      >
-        <header
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderBottom: `1px solid ${G.panelLine}`,
-            paddingBottom: 20,
-            marginBottom: 0,
-          }}
-        >
+    <div className="sea-bg min-h-screen flex justify-center overflow-y-auto">
+      <div className="w-full max-w-[960px] px-6 py-8 flex flex-col self-start">
+        <header className="flex items-center justify-between border-b border-panel-line pb-5">
           <div>
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 24,
-                fontWeight: 700,
-                letterSpacing: "0.16em",
-                textTransform: "uppercase",
-                color: G.gold,
-              }}
-            >
+            <h1 className="m-0 text-2xl font-bold tracking-[0.16em] uppercase text-gold">
               Адмиралтейство
             </h1>
-            <p
-              style={{
-                margin: "4px 0 0",
-                fontSize: 10,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: G.inkDim,
-              }}
-            >
+            <p className="mt-1 text-[10px] tracking-[0.12em] uppercase text-ink-dim">
               Панель управления
             </p>
           </div>
-          <button style={{ ...btn, fontSize: 11 }} onClick={handleLogout}>
+          <Button variant="sea" size="xs" onClick={handleLogout}>
             Выйти
-          </button>
+          </Button>
         </header>
 
-        <nav
-          style={{
-            display: "flex",
-            gap: 0,
-            borderBottom: `1px solid ${G.panelLine}`,
-            marginBottom: 24,
-          }}
-        >
+        <nav className="flex border-b border-panel-line mb-6">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                background: "transparent",
-                border: "none",
-                borderBottom: `2px solid ${activeTab === tab.id ? G.gold : "transparent"}`,
-                color: activeTab === tab.id ? G.gold : G.inkDim,
-                fontFamily: "inherit",
-                fontSize: 11,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                padding: "14px 20px 12px",
-                cursor: "pointer",
-                transition: "color .15s",
-                marginBottom: -1,
-              }}
+              className={cn(
+                "bg-transparent border-0 border-b-2 font-[inherit] text-[11px] tracking-[0.14em] uppercase pt-3.5 pb-3 px-5 cursor-pointer transition-colors duration-150 -mb-px",
+                activeTab === tab.id
+                  ? "border-gold text-gold"
+                  : "border-transparent text-ink-dim"
+              )}
             >
               {tab.label}
             </button>
@@ -116,19 +60,7 @@ function AdminPage() {
         <main>
           {activeTab === "goods" && <GoodsTab />}
           {activeTab === "other" && (
-            <div
-              style={{
-                minHeight: 300,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: `1px dashed ${G.panelLine}`,
-                borderRadius: 6,
-                color: G.inkDim,
-                fontSize: 13,
-                letterSpacing: "0.06em",
-              }}
-            >
+            <div className="min-h-[300px] flex items-center justify-center border border-dashed border-panel-line rounded-md text-ink-dim text-[13px] tracking-[0.06em]">
               Раздел в разработке
             </div>
           )}

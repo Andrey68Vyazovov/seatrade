@@ -3,21 +3,21 @@ import type { CSSProperties } from 'react'
 // ── Palette tokens ───────────────────────────────────────────────
 export const G = {
   // text
-  ink:         '#f4f1ea',
-  inkDim:      '#a9b4be',
+  ink:         'var(--color-ink)',
+  inkDim:      'var(--color-ink-dim)',
   // accents
-  gold:        'oklch(0.78 0.12 85)',
-  goldDim:     'oklch(0.62 0.10 85)',
-  danger:      'oklch(0.65 0.18 25)',
-  ok:          'oklch(0.72 0.13 145)',
+  gold:        'var(--color-gold)',
+  goldDim:     'var(--color-gold-dim)',
+  danger:      'var(--color-danger)',
+  ok:          'var(--color-ok)',
   // panels
-  panel:       'rgba(4,60,72,0.82)',
-  panelLine:   'rgba(0,255,255,0.15)',
+  panel:       'var(--color-panel)',
+  panelLine:   'var(--color-panel-line)',
   // surfaces (slot / kbd / progress track)
-  surface:     'rgba(255,255,255,0.04)',
-  surfaceLine: 'rgba(255,255,255,0.10)',
+  surface:     'var(--color-surface)',
+  surfaceLine: 'var(--color-surface-line)',
   // full-screen overlays (title / pause)
-  overlay:     'rgba(2,40,50,0.70)',
+  overlay:     'var(--color-overlay)',
   // stage grid background
   stageBg:     'rgba(4,30,40,0.65)',
 } as const
