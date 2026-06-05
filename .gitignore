@@ -46,6 +46,7 @@ frontend/build/
 frontend/.vite-temp/
 frontend/node_modules/
 frontend/.yarn/cache/
+frontend/.yarn/install-state.gz
 frontend/.pnp.*
 frontend/.claude/
 
