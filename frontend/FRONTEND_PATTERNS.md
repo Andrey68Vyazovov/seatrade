@@ -74,6 +74,21 @@ import { GoodForm, GoodsTable } from './ui'        // 3. относительн�
 
 ---
 
+## Типы и константы
+
+- **Const-object pattern вместо TS enum** (`erasableSyntaxOnly` запрещает native enum):
+  ```ts
+  export const PHASE = { Title: 'title', Playing: 'playing' } as const
+  export type GamePhase = typeof PHASE[keyof typeof PHASE]
+  ```
+  Референсы: `PHASE`, `PIRATE_MODE`, `TOAST_KIND` в `adapter/types/types.ts`.
+- **`as const` для config-объектов** + явная аннотация `number` на полях класса, инициализируемых числом из такого объекта (иначе TS сузит тип до литерала `12`).
+- **Namespace-объекты для групп констант** — `PIRATE.chaseRange`, не `PIRATE_CHASE_RANGE`: короткий импорт, контекст в имени, лучше автодополнение.
+- **`prefer-const` строго** — `let` только для того, что реально мутируется.
+- **Избегать `any`** — точные типы, `unknown` + narrowing или дженерики.
+
+---
+
 ## 1. Шина событий (Mitt)
 
 `src/adapter/events.ts` описывает контракт между адаптером и application-слоем. Каждое событие — это типизированная функция.
@@ -600,6 +615,18 @@ const sidebar = [
 ]
 ```
 
+### Lazy-загрузка страниц
+
+Страницы-модули подключаются через `React.lazy()` + `<Suspense fallback={<Loader/>}>` — игрок не качает admin-код, admin не качает game-код. Так уже сделано для `MainPage`/`AdminPage` в `routes.tsx`:
+
+```tsx
+const AdminPage = lazy(() => import('@/application/modules/admin/admin').then(m => ({ default: m.AdminPage })))
+// ...
+element: <Suspense fallback={<Loader />}><AdminPage /></Suspense>
+```
+
+**Правило:** каждый новый тяжёлый модуль уровня страницы — через `lazy()`. Вендорные пакеты выносятся в отдельный чанк через `build.rollupOptions.output.manualChunks` в `vite.config.ts` (сейчас так вынесен `@tanstack/react-query`).
+
 ---
 
 ## 7. Модуль — полная структура
@@ -666,6 +693,42 @@ yarn generate-api
 ```
 
 Затем используй DTO-типы в схемах адаптера и маперах. Тип-префикс `Dto` добавляется автоматически.
+
+---
+
+## Game-модуль (сервисы и системы)
+
+- **Сервис в адаптере = state + commands + lifecycle (`init`/`destroy`).** Растёт — выделяй подсистемы в `systems/`.
+- **Подсистема (game system) = инкапсулированный state + чистый `tick(dt, ...) → result`.** `GameService` применяет результат.
+- **Все таймеры — внутри своих систем**, не в `GameService`.
+- **Игровые константы — только в `adapter/seatrade/game/config/`** (namespace-объекты, см. «Типы и константы»). Магические числа в логике запрещены.
+- **Тексты UI — в `config/messages.ts`**, не инлайн. Готово к i18n.
+
+---
+
+## Переменные окружения
+
+Две **независимые** системы, не путать:
+
+| Система | Файлы | Кто потребляет | Когда |
+|---|---|---|---|
+| Инфраструктура | `env/backend.env`, `env/postgres.env` | контейнеры backend и postgres | runtime контейнера |
+| Фронт | `frontend/.env*` + build-args в `docker-compose.yml` | бандл фронта | **этап сборки** (`vite build`) |
+
+Фронт читает переменные только с префиксом `VITE_` через `import.meta.env`, валидирует zod-ом в `core/config/env.ts`. Значения **вшиваются в бандл при сборке** — у статики в nginx рантайм-env нет, поэтому смена переменной в docker требует пересборки образа.
+
+Переменные **обязательны** — у `env.ts` нет дефолтов-фолбэков. Если значение отсутствует или не проходит валидацию, приложение падает при старте с понятной ошибкой (а не молча подставляет «удобное» значение, маскируя ошибку конфигурации). Источники значений:
+- `frontend/.env` — локальные значения для `yarn front`. В `.gitignore`, в репо не лежит; новый разработчик копирует из `.env.example`. Исключён из docker-контекста через `.dockerignore`, чтобы не перебить build-args.
+- `frontend/.env.example` — шаблон-документация (что нужно скопировать в `.env`).
+- build-args в `docker-compose.yml` → `ENV` в `Dockerfile` — то, что попадает в docker-сборку.
+
+Режим определяется флагом `--mode` Vite → `import.meta.env.MODE` (→ `env.__NODE_ENV__`): `mock` для `yarn front`, `production` для docker-сборки.
+
+| Переменная | Назначение |
+|---|---|
+| `VITE_API_URL` | базовый URL API |
+| `VITE_APP_NAME` | имя приложения |
+| `VITE_DEBUG_STORE` | `true` — логировать экшены и мутации сторов в консоль (см. `core/root/debug.ts`). Опциональна (по умолчанию `false`). Локально включается в `frontend/.env`, в docker — `VITE_DEBUG_STORE=true docker compose build frontend` |
 
 ---
 
