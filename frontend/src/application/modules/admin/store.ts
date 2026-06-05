@@ -1,110 +1,149 @@
-import { makeAutoObservable, runInAction } from 'mobx'
+import { computed } from "mobx";
+import {
+  model,
+  modelAction,
+  modelFlow,
+  prop,
+  ExtendedModel,
+  modelClass,
+  _async,
+  _await,
+} from "mobx-keystone";
 
-import { Base } from '@/library/models'
-import { mitt } from '@/adapter/events'
-import type { IGoodItem, IIconOption } from '@/adapter/types'
-import { view } from './view'
-import type { UIGoodFormValues } from './types'
+import { Base } from "@/library/models";
+import { mitt } from "@/adapter/events";
+import type { IGoodItem, IIconOption } from "@/adapter/types";
+import { view } from "./view";
+import type { UIGoodFormValues } from "./types";
 
-class GoodsAdminStore extends Base {
-  goods:     IGoodItem[]                 = []
-  icons:     IIconOption[]               = []
-  mode:      'list' | 'create' | 'edit' = 'list'
-  editingId: string | null              = null
-  formError: string | null              = null
-
-  constructor() {
-    super()
-    makeAutoObservable(this)
-  }
-
+@model("Admin/GoodsStore")
+class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
+  goods: prop<IGoodItem[]>(() => []),
+  icons: prop<IIconOption[]>(() => []),
+  mode: prop<"list" | "create" | "edit">(() => "list"),
+  editingId: prop<string | null>(() => null),
+  formError: prop<string | null>(() => null),
+}) {
+  @computed
   get view() {
-    return view(this.goods, this.icons, this.mode, this.editingId, this.formError, {
-      onOpenCreate: this.openCreate,
-      onOpenEdit:   this.openEdit,
-      onClose:      this.closeForm,
-      onSave:       this.save,
-      onToggle:     this.toggle,
-      onDelete:     this.delete,
-    })
+    return view(
+      this.goods,
+      this.icons,
+      this.mode,
+      this.editingId,
+      this.formError,
+      {
+        onOpenCreate: this.openCreate,
+        onOpenEdit: this.openEdit,
+        onClose: this.closeForm,
+        onSave: this.save,
+        onToggle: this.toggle,
+        onDelete: this.delete,
+      }
+    );
   }
 
-  protected async init() {
-    const [goods, icons] = await Promise.all([
-      mitt.emit('admin.goods.list'),
-      mitt.emit('admin.goods.icons'),
-    ])
-    runInAction(() => { this.goods = goods; this.icons = icons })
-  }
+  @modelFlow
+  init = _async(function* (this: GoodsAdminStore) {
+    const [goods, icons] = yield* _await(
+      Promise.all([
+        mitt.emit("admin.goods.list"),
+        mitt.emit("admin.goods.icons"),
+      ])
+    );
+    this.goods = goods;
+    this.icons = icons;
+  });
 
-  protected resetState() {
-    this.goods     = []
-    this.icons     = []
-    this.mode      = 'list'
-    this.editingId = null
-    this.formError = null
-  }
+  @modelAction
+  resetState = () => {
+    this.goods = [];
+    this.icons = [];
+    this.mode = "list";
+    this.editingId = null;
+    this.formError = null;
+  };
 
+  @modelAction
   openCreate = () => {
-    this.mode = 'create'
-    this.editingId = null
-    this.formError = null
-  }
+    this.mode = "create";
+    this.editingId = null;
+    this.formError = null;
+  };
 
+  @modelAction
   openEdit = (id: string) => {
-    this.mode = 'edit'
-    this.editingId = id
-    this.formError = null
-  }
+    this.mode = "edit";
+    this.editingId = id;
+    this.formError = null;
+  };
 
+  @modelAction
   closeForm = () => {
-    this.mode = 'list'
-    this.editingId = null
-    this.formError = null
-  }
+    this.mode = "list";
+    this.editingId = null;
+    this.formError = null;
+  };
 
-  save = async (values: UIGoodFormValues) => {
-    const min = parseInt(values.minPrice)
-    const max = parseInt(values.maxPrice)
-    const data = { name: values.name.trim(), icon: values.icon, min_price: min, max_price: max }
+  @modelFlow
+  save = _async(function* (this: GoodsAdminStore, values: UIGoodFormValues) {
+    const min = parseInt(values.minPrice);
+    const max = parseInt(values.maxPrice);
+    const data = {
+      name: values.name.trim(),
+      icon: values.icon,
+      min_price: min,
+      max_price: max,
+    };
 
     try {
-      runInAction(() => { this.formError = null })
+      this.formError = null;
 
-      if (this.mode === 'create') {
-        const good = await mitt.emit('admin.goods.create', data)
-        runInAction(() => { this.goods = [...this.goods, good]; this.mode = 'list' })
+      if (this.mode === "create") {
+        const good = yield* _await(mitt.emit("admin.goods.create", data));
+        this.goods = [...this.goods, good];
+        this.mode = "list";
       } else if (this.editingId) {
-        const good = await mitt.emit('admin.goods.update', { id: this.editingId, ...data })
-        runInAction(() => {
-          this.goods = this.goods.map(g => g.id === good.id ? good : g)
-          this.mode = 'list'
-          this.editingId = null
-        })
+        const good = yield* _await(
+          mitt.emit("admin.goods.update", { id: this.editingId, ...data })
+        );
+        this.goods = this.goods.map((g) => (g.id === good.id ? good : g));
+        this.mode = "list";
+        this.editingId = null;
       }
     } catch (e: unknown) {
-      runInAction(() => {
-        const err = e as { response?: { data?: { detail?: string } }; message?: string }
-        this.formError = err.response?.data?.detail ?? err.message ?? 'Ошибка при сохранении'
-      })
+      const err = e as {
+        response?: { data?: { detail?: string } };
+        message?: string;
+      };
+      this.formError =
+        err.response?.data?.detail ?? err.message ?? "Ошибка при сохранении";
     }
-  }
+  });
 
-  toggle = async (id: string) => {
-    const good = this.goods.find(g => g.id === id)
-    if (!good) return
+  @modelFlow
+  toggle = _async(function* (this: GoodsAdminStore, id: string) {
+    const good = this.goods.find((g) => g.id === id);
+    if (!good) return;
     try {
-      const updated = await mitt.emit('admin.goods.update', { id, is_active: !good.is_active })
-      runInAction(() => { this.goods = this.goods.map(g => g.id === updated.id ? updated : g) })
-    } catch { /* silent: статус не изменился */ }
-  }
+      const updated = yield* _await(
+        mitt.emit("admin.goods.update", { id, is_active: !good.is_active })
+      );
+      this.goods = this.goods.map((g) => (g.id === updated.id ? updated : g));
+    } catch {
+      /* silent */
+    }
+  });
 
-  delete = async (id: string) => {
+  @modelFlow
+  delete = _async(function* (this: GoodsAdminStore, id: string) {
     try {
-      await mitt.emit('admin.goods.delete', id)
-      runInAction(() => { this.goods = this.goods.filter(g => g.id !== id) })
-    } catch { /* silent: товар остался в списке */ }
-  }
+      yield* _await(mitt.emit("admin.goods.delete", id));
+      this.goods = this.goods.filter((g) => g.id !== id);
+    } catch {
+      /* silent */
+    }
+  });
 }
 
-export const goodsStore = new GoodsAdminStore()
+export { GoodsAdminStore };

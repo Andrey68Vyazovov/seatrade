@@ -2,23 +2,35 @@ import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 
 import { Button } from "@/library/ui/button";
-import { goodsStore } from "./store";
+import { stores } from "@/application/core/root/stores";
 import { GoodForm, GoodsTable } from "./ui";
 
 const GoodsTab = observer(() => {
   useEffect(() => {
-    goodsStore.mount();
-    return goodsStore.unmount;
+    stores.admin.mount();
+    return stores.admin.unmount;
   }, []);
 
-  if (!goodsStore.mounted) return null;
-  if (!goodsStore.initialized)
-    return <div className="p-10 text-center text-ink-dim text-xs">Загрузка...</div>;
+  if (!stores.admin.mounted) return null;
+  if (!stores.admin.initialized)
+    return (
+      <div className="p-10 text-center text-ink-dim text-xs">Загрузка...</div>
+    );
 
   const {
-    goods, icons, mode, formTitle, formValues, formError,
-    onOpenCreate, onOpenEdit, onClose, onSave, onToggle, onDelete,
-  } = goodsStore.view;
+    goods,
+    icons,
+    mode,
+    formTitle,
+    formValues,
+    formError,
+    onOpenCreate,
+    onOpenEdit,
+    onClose,
+    onSave,
+    onToggle,
+    onDelete,
+  } = stores.admin.view;
 
   return (
     <div className="flex flex-col gap-0.5">

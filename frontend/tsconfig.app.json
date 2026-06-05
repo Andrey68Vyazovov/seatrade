@@ -41,7 +41,6 @@
     "types"
   ],
   "exclude": [
-    "src/library/models/base/**/*",
     "src/library/models/field.ts",
     "src/library/models/fields.ts",
     "src/library/models/file.ts",

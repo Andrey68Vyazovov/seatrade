@@ -1,0 +1,6 @@
+node_modules
+build
+.vite-temp
+.env
+.env.*
+!.env.example

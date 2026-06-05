@@ -178,7 +178,7 @@ UI и логика представления. Состоит из `core` (ин�
 
 ### `application/core`
 
-**`root/store.ts`** — MobX Store, управляющий жизненным циклом адаптера:
+**`root/rootStore.ts`** — `RootStore`, MobX-синглтон, управляющий жизненным циклом приложения и адаптера:
 
 ```ts
 *mount() {
@@ -188,6 +188,8 @@ UI и логика представления. Состоит из `core` (ин�
 ```
 
 Использует MobX `flow` для генераторных async-методов. Счётчик `generation` защищает от race condition при React StrictMode double-invoke.
+
+**`root/stores.ts`** — `stores`, корень mobx-keystone дерева доменных сторов модулей (`stores.admin` — `GoodsAdminStore`). Единая точка для снапшотов/патчей и для отладочного логирования (`root/debug.ts`, флаг `VITE_DEBUG_STORE`). Не путать с `rootStore.ts`: `rootStore` — bootstrap/auth/`ready` приложения, `stores` — дерево сторов фич.
 
 **`routes.tsx`** — React Router с guard'ами `RequireAuth` и `RequireAdmin`, проверяющими `tokenStorage.getRole()`.
 
@@ -258,6 +260,34 @@ store.view пересчитывается → компонент перерис�
 
 ## Режим моков
 
-При `VITE_NODE_ENV=mock` адаптер подключает axios-mock-adapter поверх того же axios instance. Моки описаны в `adapter/seatrade/mocks.ts` и перехватывают запросы до того, как они уходят на сеть. Реальный бэкенд при этом не нужен.
+В режиме mock (`yarn front` = `vite --mode mock`, `import.meta.env.MODE === 'mock'`) адаптер подключает axios-mock-adapter поверх того же axios instance. Моки описаны в `adapter/seatrade/mocks.ts` и перехватывают запросы до того, как они уходят на сеть. Реальный бэкенд при этом не нужен.
 
 `onNoMatch: 'passthrough'` в mock-адаптере пропускает запросы без мока на реальный сервер — это позволяет смешивать реальные и замоканные эндпоинты при разработке.
+
+---
+
+## Переменные окружения
+
+Две **независимые** системы, не путать:
+
+| Система | Файлы | Кто потребляет | Когда |
+|---|---|---|---|
+| Инфраструктура | `env/backend.env`, `env/postgres.env` | контейнеры backend и postgres | runtime контейнера |
+| Фронт | `frontend/.env*` + build-args в `docker-compose.yml` | бандл фронта | **этап сборки** (`vite build`) |
+
+Фронт читает переменные только с префиксом `VITE_` через `import.meta.env`, валидирует zod-ом в `core/config/env.ts`. Значения **вшиваются в бандл при сборке** — у статики в nginx рантайм-env нет, поэтому смена переменной в docker требует пересборки образа.
+
+Переменные **обязательны** — у `env.ts` нет дефолтов-фолбэков. Если значение отсутствует или не проходит валидацию, приложение падает при старте с понятной ошибкой (а не молча подставляет «удобное» значение, маскируя ошибку конфигурации). Источники значений:
+- `frontend/.env` — локальные значения для `yarn front`. В `.gitignore`, в репо не лежит; новый разработчик копирует из `.env.example`. Исключён из docker-контекста через `.dockerignore`, чтобы не перебить build-args.
+- `frontend/.env.example` — шаблон-документация (что нужно скопировать в `.env`).
+- build-args в `docker-compose.yml` → `ENV` в `Dockerfile` — то, что попадает в docker-сборку.
+
+Режим определяется флагом `--mode` Vite → `import.meta.env.MODE` (→ `env.__NODE_ENV__`): `mock` для `yarn front`, `production` для docker-сборки.
+
+**Переменные фронта:**
+
+| Переменная | Назначение |
+|---|---|
+| `VITE_API_URL` | базовый URL API |
+| `VITE_APP_NAME` | имя приложения |
+| `VITE_DEBUG_STORE` | `true` — логировать экшены и мутации сторов в консоль (см. `core/root/debug.ts`). Опциональна (по умолчанию `false`). Локально включается в `frontend/.env`, в docker — `VITE_DEBUG_STORE=true docker compose build frontend` |

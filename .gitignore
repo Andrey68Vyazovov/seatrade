@@ -35,6 +35,8 @@ ENV/
 
 # Environments
 .env
+.env.local
+*.local
 .envrc
 env/
 

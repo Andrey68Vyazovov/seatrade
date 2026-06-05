@@ -1,57 +1,49 @@
-import { runInAction } from 'mobx'
+import { model, Model, modelAction, modelFlow, prop, _async, _await } from 'mobx-keystone'
 
-/**
- * Base class for all module stores.
- * Provides mount/unmount lifecycle with idempotency and state reset.
- *
- * Usage:
- *   class MyStore extends Base {
- *     items = []
- *     constructor() { super(); makeAutoObservable(this) }
- *     protected async init() { ... load data ... }
- *     protected resetState() { this.items = [] }
- *   }
- *
- *   // In component:
- *   useEffect(() => { store.mount(); return store.unmount }, [])
- *   if (!store.mounted)      return null
- *   if (!store.initialized)  return <Loader />
- */
-export class Base {
-  mounted     = false
-  initialized = false
-  error: unknown = null
+@model('Base')
+export class Base extends Model({
+  mounted:     prop(false),
+  initialized: prop(false),
+  error:       prop<string | null>(() => null),
+}) {
+  @modelFlow
+  init = _async(function* (this: Base) {
+    yield* _await(Promise.resolve())
+  })
 
-  // Override in subclass to load initial data
-  protected async init(): Promise<void> {}
-
-  // Override in subclass to reset domain-specific state on unmount
-  protected resetState(): void {}
+  resetState(): void {}
 
   mount = () => {
     if (this.mounted) return
-    this.mounted = true
-    this.initialized = false
-    this.error = null
+    this._setupMount()
     void this._runInit()
   }
 
+  @modelAction
   unmount = () => {
-    this.mounted = false
+    this.mounted     = false
     this.initialized = false
-    this.error = null
+    this.error       = null
     this.resetState()
   }
 
-  private _runInit = async () => {
-    try {
-      await this.init()
-    } catch (e: unknown) {
-      runInAction(() => { this.error = e })
-    } finally {
-      runInAction(() => { this.initialized = true })
-    }
+  @modelAction
+  _setupMount = () => {
+    this.mounted     = true
+    this.initialized = false
+    this.error       = null
   }
+
+  @modelFlow
+  _runInit = _async(function* (this: Base) {
+    try {
+      yield* _await(this.init())
+    } catch (e: unknown) {
+      this.error = e instanceof Error ? e.message : String(e)
+    } finally {
+      this.initialized = true
+    }
+  })
 }
 
 export default Base

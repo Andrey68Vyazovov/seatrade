@@ -2,20 +2,20 @@ import { useEffect } from 'react'
 import { observer } from 'mobx-react-lite'
 
 import { Providers } from '@/application/core/providers'
-import store from './store'
+import rootStore from './rootStore'
 
 import { Loader } from './internal'
 
 const Root = observer(() => {
   useEffect(() => {
-    void store.mount()
+    void rootStore.mount()
 
     return () => {
-      void store.unmount()
+      void rootStore.unmount()
     }
   }, [])
 
-  if (!store.ready) return <Loader />
+  if (!rootStore.ready) return <Loader />
 
   return <Providers />
 })

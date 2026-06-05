@@ -53,6 +53,7 @@ services:
       args:
         VITE_API_URL: http://localhost:9100/api
         VITE_APP_NAME: Seatrade
+        VITE_DEBUG_STORE: ${VITE_DEBUG_STORE:-false}
     ports:
       - "80:80"
     networks:

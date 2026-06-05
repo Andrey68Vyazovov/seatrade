@@ -10,15 +10,11 @@ const adapterConfig = {
   dev: env.__NODE_ENV__ !== 'production',
 }
 
-class Store {
+class RootStore {
   mounted = false
   initialized = false
   loading = false
 
-  // Monotonic counter guarding against React StrictMode's dev-only
-  // mount → unmount → mount double-invoke. The async flows below can otherwise
-  // interleave (unmount resolving after the second mount), leaving the store
-  // permanently at ready === false. Only the latest scheduled operation commits.
   private generation = 0
 
   constructor() {
@@ -75,7 +71,7 @@ class Store {
   }
 }
 
-const store = new Store()
+const rootStore = new RootStore()
 
-export { Store }
-export default store
+export { RootStore }
+export default rootStore
