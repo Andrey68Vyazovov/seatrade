@@ -5,6 +5,8 @@ config.yml
 # Agent docs and local settings (Claude Code)
 CLAUDE.md
 CONTEXT.md
+frontend/REVIEW.md
+frontend/CHANGELOG.md
 .claude/
 
 # Python
