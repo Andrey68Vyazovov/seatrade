@@ -1,5 +1,5 @@
 import type { IPlayer } from '../../../types'
-import { WORLD, PLAYER } from '../config'
+import { PLAYER,WORLD } from '../config'
 
 export function makePlayer(gold: number = PLAYER.initialGold): IPlayer {
   return {

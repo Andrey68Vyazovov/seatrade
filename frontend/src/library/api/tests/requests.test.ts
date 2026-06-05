@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { AxiosInstance } from 'axios'
+import { beforeEach,describe, expect, it, vi } from 'vitest'
 
 import { Requests } from '../requests'
 

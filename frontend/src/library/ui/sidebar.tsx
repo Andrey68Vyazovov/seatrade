@@ -1,18 +1,18 @@
 'use client'
 
-import * as React from 'react'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { PanelLeftIcon } from 'lucide-react'
+import * as React from 'react'
 
 import { useIsMobile } from '@/library/hooks/use-mobile'
-import { cn } from '@/library/utils'
 import { Button } from '@/library/ui/button'
 import { Input } from '@/library/ui/input'
 import { Separator } from '@/library/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/library/ui/sheet'
 import { Skeleton } from '@/library/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/library/ui/tooltip'
+import { cn } from '@/library/utils'
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7

@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 
 import { cn } from "@/library/utils";
+
 import type { UIGoodRow } from "../types";
 
 const headCls = "text-[11px] tracking-[0.14em] uppercase text-ink-dim px-3 py-2 min-w-0";

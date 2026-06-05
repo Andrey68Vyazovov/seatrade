@@ -2,9 +2,6 @@ import { Fragment, useMemo } from 'react'
 import { Link, useLocation } from 'react-router'
 
 import { routes } from '@/application/core'
-
-import { SidebarTrigger } from '@/library/ui/sidebar.tsx'
-import { Separator } from '@/library/ui/separator.tsx'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,6 +10,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/library/ui/breadcrumb.tsx'
+import { Separator } from '@/library/ui/separator.tsx'
+import { SidebarTrigger } from '@/library/ui/sidebar.tsx'
 
 function Header() {
   const location = useLocation()

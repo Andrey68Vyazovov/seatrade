@@ -1,7 +1,9 @@
 import { observer } from 'mobx-react-lite'
 import { useEffect, useState } from 'react'
+
 import { adapter } from '@/adapter/adapter'
 import { TOAST_KIND } from '@/adapter/types'
+
 import { G } from '../theme'
 
 const Toast = observer(() => {

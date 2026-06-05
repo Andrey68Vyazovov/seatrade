@@ -1,9 +1,7 @@
-import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { Home } from 'lucide-react'
+import { Link, Outlet, ScrollRestoration } from 'react-router'
 
 import { routes } from '@/application/core'
-
-import { Header } from './header'
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +14,8 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/library/ui/sidebar.tsx'
+
+import { Header } from './header'
 
 const sidebar = [
   {

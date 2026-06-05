@@ -5,8 +5,8 @@ import type { IError } from '@/library/api'
 
 import { requests } from '../setup'
 import { createResourceState } from '../state'
-import { schema } from './schema'
 import { toLoginRequest, toRegisterRequest } from './mapper'
+import { schema } from './schema'
 
 const api = requests(schema)
 

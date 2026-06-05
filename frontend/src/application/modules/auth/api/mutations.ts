@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 
 import { mitt } from '@/adapter/events'
-import { tokenStorage } from '@/application/core/token-storage'
-
 import type { AuthCredentialsInput } from '@/adapter/types'
+import { tokenStorage } from '@/application/core/token-storage'
 
 export const useLoginMutation = () =>
   useMutation({

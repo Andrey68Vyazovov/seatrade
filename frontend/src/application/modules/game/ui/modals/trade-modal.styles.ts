@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+
 import { G } from '../../theme'
 
 export const tradeRow: CSSProperties = {

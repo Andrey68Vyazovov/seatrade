@@ -2,15 +2,13 @@ import { computed } from 'mobx'
 
 import type { IAdapter } from '../adapter'
 import { mitt } from '../events'
-import setup from './setup'
-
-import { AuthService } from './auth'
-import { UserService } from './user'
-import { GameService } from './game'
-import { ToastService } from './toast'
-import { AdminService } from './admin'
-
 import type { ITokens, IUser } from '../types'
+import { AdminService } from './admin'
+import { AuthService } from './auth'
+import { GameService } from './game'
+import setup from './setup'
+import { ToastService } from './toast'
+import { UserService } from './user'
 
 class Seatrade implements IAdapter {
   public setup = setup

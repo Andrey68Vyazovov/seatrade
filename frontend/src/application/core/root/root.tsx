@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
 import { observer } from 'mobx-react-lite'
+import { useEffect } from 'react'
 
 import { Providers } from '@/application/core/providers'
-import rootStore from './rootStore'
 
 import { Loader } from './internal'
+import rootStore from './rootStore'
 
 const Root = observer(() => {
   useEffect(() => {

@@ -1,6 +1,6 @@
 import { makeAutoObservable } from 'mobx'
 
-import type { IUser, UpdatePasswordInput, ResourceState } from '@/adapter/types'
+import type { IUser, ResourceState,UpdatePasswordInput } from '@/adapter/types'
 import type { IError } from '@/library/api'
 
 import { requests } from '../setup'

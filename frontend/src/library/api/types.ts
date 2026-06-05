@@ -1,4 +1,4 @@
-import { type AxiosInstance, AxiosError } from 'axios'
+import { AxiosError,type AxiosInstance } from 'axios'
 
 export type Instance = AxiosInstance
 

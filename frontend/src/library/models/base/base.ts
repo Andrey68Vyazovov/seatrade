@@ -1,4 +1,4 @@
-import { model, Model, modelAction, modelFlow, prop, _async, _await } from 'mobx-keystone'
+import { _async, _await,Model, model, modelAction, modelFlow, prop } from 'mobx-keystone'
 
 @model('Base')
 export class Base extends Model({

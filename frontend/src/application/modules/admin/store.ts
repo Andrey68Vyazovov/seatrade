@@ -1,20 +1,21 @@
 import { computed } from "mobx";
 import {
-  model,
-  modelAction,
-  modelFlow,
-  prop,
-  ExtendedModel,
-  modelClass,
   _async,
   _await,
+  ExtendedModel,
+  model,
+  modelAction,
+  modelClass,
+  modelFlow,
+  prop,
 } from "mobx-keystone";
 
-import { Base } from "@/library/models";
 import { mitt } from "@/adapter/events";
 import type { IGoodItem, IIconOption } from "@/adapter/types";
-import { view } from "./view";
+import { Base } from "@/library/models";
+
 import type { UIGoodFormValues } from "./types";
+import { view } from "./view";
 
 @model("Admin/GoodsStore")
 class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {

@@ -1,5 +1,6 @@
 import axios, { AxiosError } from 'axios';
-import type { IError, Config, ILogger, Instance } from './types';
+
+import type { Config, IError, ILogger, Instance } from './types';
 
 export class Client {
   instance!: Instance;

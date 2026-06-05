@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { cn } from "@/library/utils";
-import { Button } from "@/library/ui/button";
 import { routes } from "@/application/core";
 import { tokenStorage } from "@/application/core/token-storage";
+import { Button } from "@/library/ui/button";
+import { cn } from "@/library/utils";
+
 import { GoodsTab } from "./goodsTab";
 
 const TABS = [

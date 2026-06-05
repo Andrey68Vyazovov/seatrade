@@ -1,4 +1,4 @@
-import { G, btnPrimary, kbd } from '../theme'
+import { btnPrimary, G, kbd } from '../theme'
 
 interface TitleCardProps {
   onStart: () => void

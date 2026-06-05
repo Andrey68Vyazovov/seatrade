@@ -1,4 +1,4 @@
-import { type AxiosInstance, type AxiosRequestConfig, AxiosError } from 'axios'
+import { AxiosError,type AxiosInstance, type AxiosRequestConfig } from 'axios'
 
 import { retry } from '../utils/retry'
 import { type Schema } from './types'

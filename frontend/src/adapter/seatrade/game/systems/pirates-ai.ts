@@ -1,6 +1,6 @@
 import type { IPirate, IPlayer } from '../../../types'
 import { PIRATE_MODE } from '../../../types'
-import { WORLD, PIRATE } from '../config'
+import { PIRATE,WORLD } from '../config'
 
 function makeSinglePirate(index: number): IPirate {
   const s = PIRATE.spawns[index % PIRATE.spawns.length]

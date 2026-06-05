@@ -1,6 +1,8 @@
 import { observer } from 'mobx-react-lite'
+
 import { adapter } from '@/adapter/adapter'
 import { PHASE } from '@/adapter/types'
+
 import { G, panel } from '../theme'
 
 const HudTop = observer(() => {

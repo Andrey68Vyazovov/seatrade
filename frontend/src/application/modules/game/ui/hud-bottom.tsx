@@ -1,4 +1,4 @@
-import { G, panel, kbd } from '../theme'
+import { G, kbd,panel } from '../theme'
 
 const keys: Array<{ key: string; label: string }> = [
   { key: 'WASD',  label: 'плыть'    },

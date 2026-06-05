@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { useLoginMutation, useRegisterMutation } from './api/mutations'
 import { routes } from '@/application/core'
-import { G, outerWrap, btn, btnPrimary } from '@/application/modules/game/theme'
+import { btn, btnPrimary,G, outerWrap } from '@/application/modules/game/theme'
+
+import { useLoginMutation, useRegisterMutation } from './api/mutations'
 
 function AuthPage() {
   const navigate = useNavigate()

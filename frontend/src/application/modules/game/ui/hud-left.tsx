@@ -1,6 +1,8 @@
 import { observer } from "mobx-react-lite";
+
 import { adapter } from "@/adapter/adapter";
-import { G, panel, h4, slot } from "../theme";
+
+import { G, h4, panel, slot } from "../theme";
 
 const HudLeft = observer(() => {
   const game = adapter.game;

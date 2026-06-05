@@ -1,7 +1,8 @@
-import { model, Model, prop } from 'mobx-keystone'
+import { Model, model, prop } from 'mobx-keystone'
 
 import { env } from '@/application/core/config'
 import { GoodsAdminStore } from '@/application/modules/admin/store'
+
 import { installStoreLogging } from './debug'
 
 @model('App')

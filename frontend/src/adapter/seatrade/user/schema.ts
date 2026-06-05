@@ -1,5 +1,5 @@
-import type { RequestInput } from '@/library/api'
 import type { IUser } from '@/adapter/types'
+import type { RequestInput } from '@/library/api'
 
 export const schema = {
   read: {

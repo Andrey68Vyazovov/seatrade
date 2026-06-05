@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router'
-import { tokenStorage } from '@/application/core/token-storage'
+
 import { routes } from '@/application/core/config/router-endpoints'
+import { tokenStorage } from '@/application/core/token-storage'
+
 import { G } from '../theme'
 
 function UserPanel() {

@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 
-import type { Config, LogType, ILogger } from './types'
+import type { Config, ILogger,LogType } from './types'
 
 type LogPayload = {
   url?: string

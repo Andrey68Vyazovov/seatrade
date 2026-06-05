@@ -2,14 +2,14 @@ import Mitt from '@/library/models/mitt'
 
 import type {
   AuthCredentialsInput,
+  IGoodItem,
+  IGoodPatch,
+  IGoodPayload,
+  IIconOption,
   ITokens,
   IUser,
-  UpdatePasswordInput,
   PirateEventChoice,
-  IGoodItem,
-  IGoodPayload,
-  IGoodPatch,
-  IIconOption,
+  UpdatePasswordInput,
 } from './types'
 
 export type Events = {

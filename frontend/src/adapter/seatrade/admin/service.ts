@@ -1,4 +1,5 @@
-import type { IGoodPayload, IGoodPatch } from '@/adapter/types'
+import type { IGoodPatch,IGoodPayload } from '@/adapter/types'
+
 import { goodsApi } from './goods-api'
 
 class AdminService {

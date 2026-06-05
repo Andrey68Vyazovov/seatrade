@@ -1,8 +1,9 @@
-import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
+import { useEffect } from "react";
 
-import { Button } from "@/library/ui/button";
 import { stores } from "@/application/core/root/stores";
+import { Button } from "@/library/ui/button";
+
 import { GoodForm, GoodsTable } from "./ui";
 
 const GoodsTab = observer(() => {

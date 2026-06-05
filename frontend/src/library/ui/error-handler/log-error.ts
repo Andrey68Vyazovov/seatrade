@@ -1,4 +1,5 @@
 import type { ErrorInfo } from 'react'
+
 import { env } from '@/application/core'
 
 export function logError(error: unknown, info: ErrorInfo) {

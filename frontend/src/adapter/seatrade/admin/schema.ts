@@ -1,5 +1,5 @@
+import type { IGoodItem, IGoodPatch, IGoodPayload, IIconOption } from '@/adapter/types'
 import type { RequestInput } from '@/library/api'
-import type { IGoodItem, IGoodPayload, IGoodPatch, IIconOption } from '@/adapter/types'
 
 export const adminGoodsSchema = {
   listGoods: {

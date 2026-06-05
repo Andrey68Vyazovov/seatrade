@@ -1,4 +1,5 @@
-import { expect, describe, it, beforeEach } from 'vitest'
+import { beforeEach,describe, expect, it } from 'vitest'
+
 import Queue from './queue'
 
 const que = new Queue()

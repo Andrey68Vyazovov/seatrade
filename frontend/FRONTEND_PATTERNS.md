@@ -26,7 +26,23 @@ library   ←   adapter   ←   application
 
 ---
 
-## 1. Шина событий (Mitt)
+## Организация импортов
+
+Форсируется ESLint (`eslint-plugin-simple-import-sort`, правило `simple-import-sort/imports`), чинится автоматически на `eslint --fix`. Вручную следить не нужно — но порядок такой: три группы через пустую строку.
+
+```ts
+import { observer } from 'mobx-react-lite'        // 1. внешние пакеты (node_modules)
+import { useEffect } from 'react'
+
+import { stores } from '@/application/core/root/stores'  // 2. alias-импорты @/ (по алфавиту)
+import { Button } from '@/library/ui/button'
+
+import { GoodForm, GoodsTable } from './ui'        // 3. относительные (../, ./)
+```
+
+- Внутри каждой группы — **сортировка по алфавиту** пути модуля (не по слоям).
+- `import type` **не** выделяется в отдельный блок — стоит по алфавиту вперемешку с обычными импортами своей группы.
+- Параметры/переменные с префиксом `_` не считаются ошибкой `no-unused-vars` (`_call`, `_mocks`) — конвенция «намеренно не используется».
 
 `src/adapter/events.ts` описывает контракт между адаптером и application-слоем. Каждое событие — это типизированная функция.
 

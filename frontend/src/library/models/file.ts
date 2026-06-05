@@ -1,6 +1,8 @@
 import { computed } from 'mobx'
-import { model, prop, _await, _async, modelFlow, type ModelData, Model } from 'mobx-keystone'
-import { blobToBase64, base64ToBlob } from '@/library/utils'
+import { _async, _await, Model,model, type ModelData, modelFlow, prop } from 'mobx-keystone'
+
+import { base64ToBlob,blobToBase64 } from '@/library/utils'
+
 import type { FileError, FileUpload } from './file.types'
 
 @model('File')

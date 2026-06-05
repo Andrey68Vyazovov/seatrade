@@ -1,6 +1,7 @@
 import { adapter } from '@/adapter/adapter'
 import { PHASE } from '@/adapter/types'
-import { G, modalWrap, modal, btnPrimary } from '../../theme'
+
+import { btnPrimary,G, modal, modalWrap } from '../../theme'
 
 type EndgameKind = typeof PHASE.Win | typeof PHASE.Lose
 

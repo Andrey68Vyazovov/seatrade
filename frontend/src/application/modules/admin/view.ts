@@ -1,4 +1,5 @@
 import type { IGoodItem, IIconOption } from "@/adapter/types";
+
 import type { AdminGoodsView, ViewActions } from "./types";
 
 export function view(

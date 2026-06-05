@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { model, modelAction, modelFlow, ExtendedModel, modelClass, _async, _await } from 'mobx-keystone'
+import { _async, _await,ExtendedModel, model, modelAction, modelClass, modelFlow } from 'mobx-keystone'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { Base } from './base'
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0))

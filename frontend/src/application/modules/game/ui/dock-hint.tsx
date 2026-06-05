@@ -1,5 +1,7 @@
 import { observer } from 'mobx-react-lite'
+
 import { adapter } from '@/adapter/adapter'
+
 import { G } from '../theme'
 
 const DockHint = observer(() => {

@@ -1,12 +1,12 @@
 import { computed } from 'mobx'
 
+import type { Config } from '@/library/api'
+
 import { mitt } from './events'
 import { Seatrade } from './seatrade'
-
-import type { ITokens, IUser } from './types'
 import type { GameService } from './seatrade/game'
 import type { ToastService } from './seatrade/toast'
-import type { Config } from '@/library/api'
+import type { ITokens, IUser } from './types'
 
 export abstract class IAdapter {
   public abstract get auth(): ITokens | null

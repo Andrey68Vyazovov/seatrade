@@ -1,7 +1,7 @@
+import clsx from 'clsx'
 import { NavLink } from 'react-router'
 
 import { routes } from '@/application/core'
-import clsx from 'clsx'
 
 function Brand({ className }: { className?: string }) {
   return (

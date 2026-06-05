@@ -1,2 +1,2 @@
-export { GameService } from './service'
 export * from './config'
+export { GameService } from './service'

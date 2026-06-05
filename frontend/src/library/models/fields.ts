@@ -1,6 +1,6 @@
+import { checkConstraints, collect,Constraint, guard, modelProps } from '@utils'
 import { computed, observable } from 'mobx'
-import { model, modelAction, Model } from 'mobx-keystone'
-import { Constraint, checkConstraints, modelProps, guard, collect } from '@utils'
+import { Model,model, modelAction } from 'mobx-keystone'
 
 const FKey = 'fields'
 

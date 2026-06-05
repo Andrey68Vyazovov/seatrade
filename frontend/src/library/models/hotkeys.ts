@@ -1,4 +1,4 @@
-import { model, Model, modelAction, prop, createContext } from 'mobx-keystone'
+import { createContext,Model, model, modelAction, prop } from 'mobx-keystone'
 
 // Модифицируем тип обработчика, чтобы он мог возвращать функцию для keyup
 type Handler = () => void | (() => void)

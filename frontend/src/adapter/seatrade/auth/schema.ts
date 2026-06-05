@@ -1,5 +1,5 @@
-import type { RequestInput } from '@/library/api'
 import type { ITokens } from '@/adapter/types'
+import type { RequestInput } from '@/library/api'
 
 export const schema = {
   register: {

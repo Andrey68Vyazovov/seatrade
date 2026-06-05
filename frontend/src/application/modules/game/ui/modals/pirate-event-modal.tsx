@@ -1,8 +1,10 @@
 import { observer } from 'mobx-react-lite'
+
 import { adapter } from '@/adapter/adapter'
-import { PIRATE_CHOICE, type PirateEventChoice } from '@/adapter/types'
 import { ENCOUNTER } from '@/adapter/seatrade/game/config'
-import { G, modalWrap, modal } from '../../theme'
+import { PIRATE_CHOICE, type PirateEventChoice } from '@/adapter/types'
+
+import { G, modal,modalWrap } from '../../theme'
 import { CoinIcon } from '../coin-icon'
 
 const PirateEventModal = observer(() => {
