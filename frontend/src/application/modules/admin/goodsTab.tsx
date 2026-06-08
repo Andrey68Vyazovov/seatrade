@@ -36,7 +36,7 @@ const GoodsTab = observer(() => {
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-[11px] tracking-[0.16em] uppercase text-ink-dim">
+        <span className="text-label tracking-caps-lg uppercase text-ink-dim">
           {goods.length} товаров
         </span>
         {mode === "list" ? (

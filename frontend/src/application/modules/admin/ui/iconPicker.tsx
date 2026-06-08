@@ -20,7 +20,7 @@ function IconPicker({
           className={cn(
             "w-9 h-9 text-lg rounded cursor-pointer flex items-center justify-center transition-all duration-100",
             value === emoji
-              ? "bg-white/[0.12] border border-gold"
+              ? "bg-surface-active border border-gold"
               : "bg-surface border border-surface-line"
           )}
         >

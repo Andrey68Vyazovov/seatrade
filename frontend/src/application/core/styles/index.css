@@ -10,14 +10,49 @@
   --color-ok:           oklch(0.72 0.13 145);
   --color-panel:        rgba(4, 60, 72, 0.82);
   --color-panel-line:   rgba(0, 255, 255, 0.15);
-  --color-surface:      rgba(255, 255, 255, 0.04);
-  --color-surface-line: rgba(255, 255, 255, 0.10);
+  --color-surface:        rgba(255, 255, 255, 0.04);
+  --color-surface-line:   rgba(255, 255, 255, 0.10);
+  --color-surface-active: rgba(255, 255, 255, 0.12);
   --color-overlay:      rgba(2, 40, 50, 0.70);
   --color-sea-top:      #0a7a8a;
+
+  /* UI typography */
+  --text-micro:    0.5625rem;  /* 9px  */
+  --text-label-sm: 0.625rem;   /* 10px */
+  --text-label:    0.6875rem;  /* 11px */
+  --text-body-sm:  0.8125rem;  /* 13px */
+  --text-icon:     1.375rem;   /* 22px — эмодзи-иконки в таблице */
+
+  /* letter-spacing */
+  --tracking-snug:    0.06em;
+  --tracking-caps-sm: 0.12em;
+  --tracking-caps:    0.14em;
+  --tracking-caps-lg: 0.16em;
+
+  /* layout sizes */
+  --container-admin: 60rem;     /* 960px — ширина админ-контейнера → max-w-admin */
+  --spacing-section: 18.75rem;  /* 300px — мин. высота секций-заглушек → min-h-section */
 }
 
 .sea-bg {
   background: radial-gradient(ellipse at 50% 40%, var(--color-sea-top) 0%, #043848 70%);
+}
+
+/* Повторяющийся паттерн: капс-лейбл приглушённого цвета (uppercase + 0.14em + ink-dim).
+   Размер задаётся отдельной text-* утилитой. */
+@utility caps-label {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-ink-dim);
+}
+
+/* Кнопка-иконка: единый hit-area для action-иконок (цвет задаётся отдельной text-* утилитой). */
+@utility icon-btn {
+  padding: 5px 7px;
+  background: transparent;
+  border: 0;
+  line-height: 1;
+  cursor: pointer;
 }
 
 @custom-variant dark (&:is(.dark *));
