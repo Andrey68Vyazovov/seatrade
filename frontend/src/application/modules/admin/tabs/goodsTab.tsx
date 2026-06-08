@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { stores } from "@/application/core/root/stores";
 import { Button } from "@/library/ui/button";
 
-import { GoodForm, GoodsTable } from "./ui";
+import { GoodForm, GoodsTable } from "../ui";
 
 const GoodsTab = observer(() => {
   useEffect(() => {

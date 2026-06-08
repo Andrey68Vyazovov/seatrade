@@ -93,8 +93,8 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
     const data = {
       name: values.name.trim(),
       icon: values.icon,
-      min_price: min,
-      max_price: max,
+      minPrice: min,
+      maxPrice: max,
     };
 
     try {
@@ -128,7 +128,7 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
     if (!good) return;
     try {
       const updated = yield* _await(
-        mitt.emit("admin.goods.update", { id, is_active: !good.is_active })
+        mitt.emit("admin.goods.update", { id, isActive: !good.isActive })
       );
       this.goods = this.goods.map((g) => (g.id === updated.id ? updated : g));
     } catch {

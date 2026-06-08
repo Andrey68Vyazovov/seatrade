@@ -11,6 +11,7 @@ export { Label } from './label'
 export { Pagination } from './pagination'
 export { Popover } from './popover'
 export { Select } from './select'
+export { type Column,Table } from './table'
 
 // export { Skeleton } from './skeleton/Skeleton'
 // export { FloatingInput } from './input/FloatingInput'

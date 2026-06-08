@@ -54,7 +54,9 @@ frontend/.claude/
 
 # IDE
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 
 # Docker volumes
 postgres/data/

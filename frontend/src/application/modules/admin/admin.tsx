@@ -6,7 +6,7 @@ import { tokenStorage } from "@/application/core/token-storage";
 import { Button } from "@/library/ui/button";
 import { cn } from "@/library/utils";
 
-import { GoodsTab } from "./goodsTab";
+import { GoodsTab, OtherTab } from "./tabs";
 
 const TABS = [
   { id: "goods", label: "Товары" },
@@ -60,11 +60,7 @@ function AdminPage() {
 
         <main>
           {activeTab === "goods" && <GoodsTab />}
-          {activeTab === "other" && (
-            <div className="min-h-section flex items-center justify-center border border-dashed border-panel-line rounded-md text-ink-dim text-body-sm tracking-snug">
-              Раздел в разработке
-            </div>
-          )}
+          {activeTab === "other" && <OtherTab />}
         </main>
       </div>
     </div>

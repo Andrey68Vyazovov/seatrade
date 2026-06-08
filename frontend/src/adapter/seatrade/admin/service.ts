@@ -1,14 +1,18 @@
-import type { IGoodPatch,IGoodPayload } from '@/adapter/types'
+import type { IGoodInput, IGoodPatch } from '@/adapter/types'
 
-import { goodsApi } from './goods-api'
+import { requests } from '../setup'
+import { toGoodPatch, toGoodPayload } from './mapper'
+import { adminGoodsSchema } from './schema'
+
+const api = requests(adminGoodsSchema)
 
 class AdminService {
-  list   = () => goodsApi.listGoods()
-  icons  = () => goodsApi.listIcons()
-  create = (data: IGoodPayload) => goodsApi.createGood(data)
+  list   = () => api.listGoods()
+  icons  = () => api.listIcons()
+  create = (input: IGoodInput) => api.createGood(toGoodPayload(input))
   update = ({ id, ...patch }: { id: string } & IGoodPatch) =>
-    goodsApi.updateGood({ path: { id }, body: patch })
-  delete = (id: string) => goodsApi.deleteGood({ id })
+    api.updateGood({ path: { id }, body: toGoodPatch(patch) })
+  delete = (id: string) => api.deleteGood({ id })
 }
 
 export { AdminService }

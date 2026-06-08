@@ -99,7 +99,7 @@ import { GoodForm, GoodsTable } from './ui'        // 3. относительн�
 - **Tailwind-scale утилиты — это уже шкала, ок:** `px-6`, `mb-6`, `gap-1`, `text-2xl`, `rounded-sm`. Под запретом именно `[...]` с величинами, а не стандартная шкала.
 - **CSS-ключевые слова** (`font-[inherit]`, `w-[auto]`) — не дизайн-величины, в `[...]` допустимы.
 - **`className` пишем инлайн в JSX**, не выносим в module-level константы (`const headCls = "..."`). Повторяющийся набор классов — это `@utility`, а не строковая константа в `.tsx`.
-- **Таблицы/сетки с колонками** — единый `grid-template-columns` на шапку и строки (см. `goodsTable.tsx`), не пер-ячеечный `flex`: колонки выравниваются by construction.
+- **Таблицы** — generic `Table` из `library/ui` (конфиг `columns` + `rows`), не верстать руками. Единый `grid-template-columns` на шапку и строки → колонки выровнены by construction. Доменные колонки/ячейки описывает модуль через `Column<T>` (см. `admin/ui/goodsTable.tsx`).
 
 Namespace токенов v4: `--color-*` → цвета, `--text-*` → размер шрифта, `--tracking-*` → letter-spacing, `--container-*` → `max-w-*`, `--spacing-*` → отступы/размеры, `--radius-*` → скругления.
 

@@ -80,25 +80,44 @@ export type IGoodItem = {
   id: string
   name: string
   icon: string
+  minPrice: number
+  maxPrice: number
+  isActive: boolean
+  createdAt: string
+}
+
+export type IGoodInput = {
+  name: string
+  icon: string
+  minPrice: number
+  maxPrice: number
+}
+
+export type IGoodPatch = Partial<IGoodInput & { isActive: boolean }>
+
+export type IIconOption = {
+  emoji: string
+  label: string
+}
+
+export type DtoGoodItem = {
+  id: string
+  name: string
+  icon: string
   min_price: number
   max_price: number
   is_active: boolean
   created_at: string
 }
 
-export type IGoodPayload = {
+export type DtoGoodPayload = {
   name: string
   icon: string
   min_price: number
   max_price: number
 }
 
-export type IGoodPatch = Partial<IGoodPayload & { is_active: boolean }>
-
-export type IIconOption = {
-  emoji: string
-  label: string
-}
+export type DtoGoodPatch = Partial<DtoGoodPayload & { is_active: boolean }>
 
 export type IPort = {
   id: string

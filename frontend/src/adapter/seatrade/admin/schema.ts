@@ -1,12 +1,14 @@
-import type { IGoodItem, IGoodPatch, IGoodPayload, IIconOption } from '@/adapter/types'
+import type { DtoGoodItem, DtoGoodPatch, DtoGoodPayload, IIconOption } from '@/adapter/types'
 import type { RequestInput } from '@/library/api'
+
+import { toGoodItem } from './mapper'
 
 export const adminGoodsSchema = {
   listGoods: {
     url:      'admin/goods',
     method:   'get' as const,
     request:  undefined as unknown as RequestInput<never, never, never>,
-    response: undefined as unknown as IGoodItem[],
+    response: (raw: DtoGoodItem[]) => raw.map(toGoodItem),
   },
   listIcons: {
     url:      'admin/goods/icons',
@@ -17,14 +19,14 @@ export const adminGoodsSchema = {
   createGood: {
     url:      'admin/goods',
     method:   'post' as const,
-    request:  undefined as unknown as RequestInput<never, never, IGoodPayload>,
-    response: undefined as unknown as IGoodItem,
+    request:  undefined as unknown as RequestInput<never, never, DtoGoodPayload>,
+    response: (raw: DtoGoodItem) => toGoodItem(raw),
   },
   updateGood: {
     url:      'admin/goods/{id}',
     method:   'patch' as const,
-    request:  undefined as unknown as RequestInput<{ id: string }, never, IGoodPatch>,
-    response: undefined as unknown as IGoodItem,
+    request:  undefined as unknown as RequestInput<{ id: string }, never, DtoGoodPatch>,
+    response: (raw: DtoGoodItem) => toGoodItem(raw),
   },
   deleteGood: {
     url:      'admin/goods/{id}',

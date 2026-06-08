@@ -38,15 +38,12 @@
   background: radial-gradient(ellipse at 50% 40%, var(--color-sea-top) 0%, #043848 70%);
 }
 
-/* Повторяющийся паттерн: капс-лейбл приглушённого цвета (uppercase + 0.14em + ink-dim).
-   Размер задаётся отдельной text-* утилитой. */
 @utility caps-label {
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
   color: var(--color-ink-dim);
 }
 
-/* Кнопка-иконка: единый hit-area для action-иконок (цвет задаётся отдельной text-* утилитой). */
 @utility icon-btn {
   padding: 5px 7px;
   background: transparent;

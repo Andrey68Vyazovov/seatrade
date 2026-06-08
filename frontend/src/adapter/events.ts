@@ -2,9 +2,9 @@ import Mitt from '@/library/models/mitt'
 
 import type {
   AuthCredentialsInput,
+  IGoodInput,
   IGoodItem,
   IGoodPatch,
-  IGoodPayload,
   IIconOption,
   ITokens,
   IUser,
@@ -34,7 +34,7 @@ export type Events = {
 
   'admin.goods.list':   () => Promise<IGoodItem[]>
   'admin.goods.icons':  () => Promise<IIconOption[]>
-  'admin.goods.create': (data: IGoodPayload) => Promise<IGoodItem>
+  'admin.goods.create': (data: IGoodInput) => Promise<IGoodItem>
   'admin.goods.update': (data: { id: string } & IGoodPatch) => Promise<IGoodItem>
   'admin.goods.delete': (id: string) => Promise<void>
 }
