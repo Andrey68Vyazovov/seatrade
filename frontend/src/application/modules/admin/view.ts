@@ -5,7 +5,7 @@ import type { AdminGoodsView, ViewActions } from "./types";
 export function view(
   goods: IGoodItem[],
   icons: IIconOption[],
-  mode: "list" | "create" | "edit",
+  mode: "list" | "form",
   editingId: string | null,
   formError: string | null,
   actions: ViewActions
@@ -24,7 +24,8 @@ export function view(
     })),
     icons,
     mode,
-    formTitle: mode === "edit" ? "Редактировать товар" : "Новый товар",
+    formKey: editingId ?? "new",
+    formTitle: editingId ? "Редактировать товар" : "Новый товар",
     formValues: editing
       ? {
           name: editing.name,

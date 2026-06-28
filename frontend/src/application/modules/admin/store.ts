@@ -9,6 +9,7 @@ import {
   modelFlow,
   prop,
 } from "mobx-keystone";
+import { toast } from "sonner";
 
 import { mitt } from "@/adapter/events";
 import type { IGoodItem, IIconOption } from "@/adapter/types";
@@ -21,7 +22,7 @@ import { view } from "./view";
 class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
   goods: prop<IGoodItem[]>(() => []),
   icons: prop<IIconOption[]>(() => []),
-  mode: prop<"list" | "create" | "edit">(() => "list"),
+  mode: prop<"list" | "form">(() => "list"),
   editingId: prop<string | null>(() => null),
   formError: prop<string | null>(() => null),
 }) {
@@ -67,14 +68,14 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
 
   @modelAction
   openCreate = () => {
-    this.mode = "create";
+    this.mode = "form";
     this.editingId = null;
     this.formError = null;
   };
 
   @modelAction
   openEdit = (id: string) => {
-    this.mode = "edit";
+    this.mode = "form";
     this.editingId = id;
     this.formError = null;
   };
@@ -100,11 +101,11 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
     try {
       this.formError = null;
 
-      if (this.mode === "create") {
+      if (this.editingId === null) {
         const good = yield* _await(mitt.emit("admin.goods.create", data));
         this.goods = [...this.goods, good];
         this.mode = "list";
-      } else if (this.editingId) {
+      } else {
         const good = yield* _await(
           mitt.emit("admin.goods.update", { id: this.editingId, ...data })
         );
@@ -132,7 +133,7 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
       );
       this.goods = this.goods.map((g) => (g.id === updated.id ? updated : g));
     } catch {
-      /* silent */
+      toast.error("Не удалось изменить статус товара");
     }
   });
 
@@ -142,7 +143,7 @@ class GoodsAdminStore extends ExtendedModel(modelClass<Base>(Base), {
       yield* _await(mitt.emit("admin.goods.delete", id));
       this.goods = this.goods.filter((g) => g.id !== id);
     } catch {
-      /* silent */
+      toast.error("Не удалось удалить товар");
     }
   });
 }

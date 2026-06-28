@@ -22,6 +22,7 @@ const GoodsTab = observer(() => {
     goods,
     icons,
     mode,
+    formKey,
     formTitle,
     formValues,
     formError,
@@ -57,7 +58,7 @@ const GoodsTab = observer(() => {
 
       {mode !== "list" && (
         <GoodForm
-          key={mode}
+          key={formKey}
           title={formTitle}
           initial={formValues}
           icons={icons}

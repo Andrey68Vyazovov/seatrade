@@ -70,10 +70,6 @@ class Seatrade implements IAdapter {
     return this.services.game
   }
 
-  public get toast(): ToastService {
-    return this.services.toast
-  }
-
   private subscribe = () => {
     mitt.on('auth.login',    this.services.auth.login)
     mitt.on('auth.register', this.services.auth.register)

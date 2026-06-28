@@ -18,7 +18,8 @@ export type UIGoodFormValues = {
 export type AdminGoodsView = {
   goods:      UIGoodRow[];
   icons:      IIconOption[];
-  mode:       "list" | "create" | "edit";
+  mode:       "list" | "form";
+  formKey:    string;
   formTitle:  string;
   formValues: UIGoodFormValues;
   formError:  string | null;

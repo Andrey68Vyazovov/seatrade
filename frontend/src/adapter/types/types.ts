@@ -35,8 +35,6 @@ export type UpdatePasswordInput = {
   new_password: string
 }
 
-// ---- Game
-
 export const PHASE = {
   Title:       'title',
   Playing:     'playing',
@@ -153,8 +151,3 @@ export type IPirate = {
   bounceVy: number
 }
 
-export type IToast = {
-  id: number
-  message: string
-  kind: ToastKind
-}
